@@ -1,0 +1,42 @@
+2026-11-21 16:26:09,980 INFO pipeline: START run=f9838b47fb0aba7e; staging=/app/artifacts/.staging-5tcnkxac
+2026-11-21 16:26:14,627 INFO churn_project.data: Silver cdr: 45/177 партиций
+2026-11-21 16:26:19,235 INFO churn_project.data: Silver cdr: 90/177 партиций
+2026-11-21 16:26:24,372 INFO churn_project.data: Silver cdr: 135/177 партиций
+2026-11-21 16:26:29,537 INFO churn_project.data: Silver tickets: 45/177 партиций
+2026-11-21 16:26:29,949 INFO churn_project.data: Silver tickets: 90/177 партиций
+2026-11-21 16:26:30,343 INFO churn_project.data: Silver tickets: 135/177 партиций
+2026-11-21 16:26:31,907 INFO churn_project.data: Silver telemetry: 45/177 партиций
+2026-11-21 16:26:33,166 INFO churn_project.data: Silver telemetry: 90/177 партиций
+2026-11-21 16:26:34,591 INFO churn_project.data: Silver telemetry: 135/177 партиций
+2026-11-21 16:26:35,904 INFO churn_project.features: Признаки train на 2025-09-29
+2026-11-21 16:26:38,238 INFO churn_project.features: Признаки validation на 2025-10-29
+2026-11-21 16:26:40,583 INFO churn_project.features: Признаки test на 2025-11-28
+2026-11-21 16:26:43,224 INFO churn_project.modeling: XGBoost Random Search: только train, 6 комбинаций
+2026-11-21 16:26:45,226 INFO churn_project.modeling: Обучение LogisticRegression
+2026-11-21 16:26:46,474 INFO churn_project.modeling: Обучение RandomForest
+2026-11-21 16:26:50,225 INFO churn_project.modeling: Обучение XGBoost
+2026-11-21 16:26:51,360 INFO churn_project.modeling: Модель выбрана по validation: XGBoost; только теперь оцениваем test
+2026-11-21 16:26:52,147 INFO matplotlib.font_manager: generated new fontManager
+2026-11-21 16:26:54,403 INFO pipeline: SUCCESS /app/artifacts/runs/f9838b47fb0aba7e; test ROC-AUC 0.8672; 44.4 сек
+2026-11-21 16:28:55,832 INFO pipeline: CACHE HIT f9838b47fb0aba7e: контрольные суммы всех артефактов совпадают
+2026-11-21 16:33:28,125 INFO pipeline: START run=b172ab500894a18a; staging=/app/artifacts/.staging-4gaaa4vs
+2026-11-21 16:33:33,193 INFO churn_project.data: Silver cdr: 45/177 партиций
+2026-11-21 16:33:38,400 INFO churn_project.data: Silver cdr: 90/177 партиций
+2026-11-21 16:33:43,601 INFO churn_project.data: Silver cdr: 135/177 партиций
+2026-11-21 16:33:48,421 INFO churn_project.data: Silver tickets: 45/177 партиций
+2026-11-21 16:33:48,764 INFO churn_project.data: Silver tickets: 90/177 партиций
+2026-11-21 16:33:49,123 INFO churn_project.data: Silver tickets: 135/177 партиций
+2026-11-21 16:33:50,489 INFO churn_project.data: Silver telemetry: 45/177 партиций
+2026-11-21 16:33:51,521 INFO churn_project.data: Silver telemetry: 90/177 партиций
+2026-11-21 16:33:52,725 INFO churn_project.data: Silver telemetry: 135/177 партиций
+2026-11-21 16:33:53,817 INFO churn_project.features: Признаки train на 2025-09-29
+2026-11-21 16:33:55,725 INFO churn_project.features: Признаки validation на 2025-10-29
+2026-11-21 16:33:57,596 INFO churn_project.features: Признаки test на 2025-11-28
+2026-11-21 16:33:59,660 INFO churn_project.modeling: XGBoost Random Search: только train, 6 комбинаций
+2026-11-21 16:34:01,345 INFO churn_project.modeling: Обучение LogisticRegression
+2026-11-21 16:34:02,457 INFO churn_project.modeling: Обучение RandomForest
+2026-11-21 16:34:06,074 INFO churn_project.modeling: Обучение XGBoost
+2026-11-21 16:34:07,090 INFO churn_project.modeling: Модель выбрана по validation: XGBoost; только теперь оцениваем test
+2026-11-21 16:34:07,814 INFO matplotlib.font_manager: generated new fontManager
+2026-11-21 16:34:09,641 INFO pipeline: SUCCESS /app/artifacts/runs/b172ab500894a18a; test ROC-AUC 0.8672; 41.5 сек
+2026-11-21 16:35:04,765 INFO pipeline: CACHE HIT b172ab500894a18a: контрольные суммы всех артефактов совпадают

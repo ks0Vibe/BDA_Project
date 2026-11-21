@@ -1,0 +1,105 @@
+{
+  "ablation": {
+    "cdr_only_test_auc": 0.6303051197862716,
+    "cdr_tickets_telemetry_test_auc": 0.8631593396099937
+  },
+  "leakage_experiment": {
+    "deployed_features_contain_leak": false,
+    "honest_auc": 0.8631593396099937,
+    "with_retention_contact_auc": 0.8748093041757611
+  },
+  "models": {
+    "LogisticRegression": {
+      "test": {
+        "average_precision": 0.38331583868320623,
+        "f1": 0.30250719276613236,
+        "fn": 446,
+        "fp": 2948,
+        "precision": 0.1997828447339848,
+        "recall": 0.622673434856176,
+        "roc_auc": 0.8631593396099937,
+        "threshold": 0.72,
+        "tn": 41528,
+        "tp": 736
+      },
+      "train_seconds": 0.15585904099998515,
+      "validation": {
+        "average_precision": 0.2863905619823771,
+        "f1": 0.2651710187568959,
+        "fn": 557,
+        "fp": 3439,
+        "precision": 0.1733173076923077,
+        "recall": 0.5641627543035994,
+        "roc_auc": 0.8179971922981032,
+        "threshold": 0.72,
+        "tn": 42219,
+        "tp": 721
+      }
+    },
+    "RandomForest": {
+      "test": {
+        "average_precision": 0.35958532830425943,
+        "f1": 0.3290414878397711,
+        "fn": 492,
+        "fp": 2322,
+        "precision": 0.2290836653386454,
+        "recall": 0.583756345177665,
+        "roc_auc": 0.8517415198660727,
+        "threshold": 0.495,
+        "tn": 42154,
+        "tp": 690
+      },
+      "train_seconds": 2.42269829199995,
+      "validation": {
+        "average_precision": 0.26211461395279406,
+        "f1": 0.2835546475995914,
+        "fn": 584,
+        "fp": 2923,
+        "precision": 0.1918717168924523,
+        "recall": 0.543035993740219,
+        "roc_auc": 0.8186674987357525,
+        "threshold": 0.495,
+        "tn": 42735,
+        "tp": 694
+      }
+    },
+    "XGBoost": {
+      "test": {
+        "average_precision": 0.4226324549102641,
+        "f1": 0.30182099961255326,
+        "fn": 403,
+        "fp": 3201,
+        "precision": 0.1957286432160804,
+        "recall": 0.6590524534686971,
+        "roc_auc": 0.867151720755421,
+        "threshold": 0.045,
+        "tn": 41275,
+        "tp": 779
+      },
+      "train_seconds": 0.22039158300003692,
+      "validation": {
+        "average_precision": 0.3128434685984025,
+        "f1": 0.2617836554764327,
+        "fn": 506,
+        "fp": 3848,
+        "precision": 0.1670995670995671,
+        "recall": 0.6040688575899843,
+        "roc_auc": 0.8275341106852052,
+        "threshold": 0.045,
+        "tn": 41810,
+        "tp": 772
+      }
+    }
+  },
+  "n_features": 24,
+  "search_best_params": {
+    "classifier__learning_rate": 0.05,
+    "classifier__max_depth": 2,
+    "classifier__min_child_weight": 5,
+    "classifier__n_estimators": 150
+  },
+  "search_seconds": 2.0857007079998766,
+  "seed": 42,
+  "selected_on": "validation",
+  "winner": "XGBoost"
+}

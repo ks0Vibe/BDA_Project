@@ -1,0 +1,14 @@
+.git
+course_materials
+.venv
+.project_work
+data
+artifacts
+logs
+dist
+*.pdf
+*.ipynb
+*.pptx
+__pycache__
+**/__pycache__
+.DS_Store

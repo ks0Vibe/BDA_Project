@@ -1,0 +1,58 @@
+{
+  "artifact_files_checked": 570,
+  "corruption_detection_passed": true,
+  "docker": {
+    "artifact_hashes_valid": true,
+    "auc_delta_vs_local": 4.269494039943478e-05,
+    "full_pipeline_success": true,
+    "repeat_cache_hit": true,
+    "run_id": "b172ab500894a18a"
+  },
+  "historical_boundaries_passed": true,
+  "inference_rows_checked": 45658,
+  "inference_without_labels_passed": true,
+  "model_reload_matches_predictions": true,
+  "non_overlapping_label_horizons_passed": true,
+  "repeat_all_artifact_hashes_equal": true,
+  "repeat_cache_hit": true,
+  "run_id": "6817131280dc334b",
+  "spark": {
+    "categories": [
+      {
+        "category": "quality",
+        "count": 44759
+      },
+      {
+        "category": "other",
+        "count": 5584
+      },
+      {
+        "category": "billing",
+        "count": 23902
+      },
+      {
+        "category": "connection",
+        "count": 10859
+      }
+    ],
+    "cdr_rows": 5668176,
+    "checks_passed": true,
+    "largest_subscriber_events": 221680,
+    "mode": "local[2]",
+    "quality_dataframe_count": 44759,
+    "quality_rdd_count": 44759,
+    "salting_mismatches": 0,
+    "spark_version": "4.0.1",
+    "tickets_rows": 85104,
+    "timings_seconds": {
+      "aggregation_cached": 0.10893387499993423,
+      "aggregation_uncached": 0.4128090000000384,
+      "cache_materialization": 0.6564342920000854,
+      "cdr_aggregation": 0.9233155420000685,
+      "dataframe_quality": 0.594026332999988,
+      "rdd_quality": 0.774131667000006,
+      "salting_equivalence": 3.518462793000026
+    }
+  },
+  "unit_tests_passed": true
+}

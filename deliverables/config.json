@@ -1,0 +1,99 @@
+{
+  "artifacts": {
+    "root": "artifacts"
+  },
+  "data": {
+    "generate_if_missing": true,
+    "include_late_delivery": false,
+    "root": "data/tdg"
+  },
+  "generator": {
+    "level": "PROJECT",
+    "profile": {
+      "cdr": 6000000,
+      "days": 180,
+      "start": "2025-07-01",
+      "subs": 50000
+    },
+    "seed": 20260827
+  },
+  "logging": {
+    "file": "logs/pipeline.log",
+    "format": "%(asctime)s %(levelname)s %(name)s: %(message)s",
+    "level": "INFO"
+  },
+  "models": {
+    "logistic": {
+      "C": 1.0,
+      "class_weight": "balanced",
+      "max_iter": 2000
+    },
+    "random_forest": {
+      "class_weight": "balanced",
+      "max_depth": 12,
+      "min_samples_leaf": 15,
+      "n_estimators": 150,
+      "n_jobs": 2
+    },
+    "search": {
+      "max_rows": 30000,
+      "n_iter": 6,
+      "n_splits": 3,
+      "parameters": {
+        "learning_rate": [
+          0.03,
+          0.05,
+          0.1
+        ],
+        "max_depth": [
+          2,
+          3,
+          4
+        ],
+        "min_child_weight": [
+          5,
+          15,
+          30
+        ],
+        "n_estimators": [
+          100,
+          150,
+          220
+        ]
+      }
+    },
+    "xgboost": {
+      "colsample_bytree": 0.85,
+      "learning_rate": 0.05,
+      "max_depth": 3,
+      "n_estimators": 150,
+      "n_jobs": 2,
+      "subsample": 0.85,
+      "tree_method": "hist"
+    }
+  },
+  "quality": {
+    "max_bytes": 100000000000,
+    "max_charge": 1000000,
+    "max_duration_sec": 86400
+  },
+  "seed": 42,
+  "split": {
+    "test_cutoff": "2025-11-28",
+    "train_cutoff": "2025-09-29",
+    "validation_cutoff": "2025-10-29"
+  },
+  "threshold": {
+    "false_negative_cost": 15.0,
+    "false_positive_cost": 1.0,
+    "grid_points": 201,
+    "objective": "cost"
+  },
+  "windows": {
+    "horizon_days": 30,
+    "lookback_days": 60,
+    "recent_days": 30,
+    "short_days": 7,
+    "tickets_days": 14
+  }
+}

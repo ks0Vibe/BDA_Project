@@ -1,0 +1,64 @@
+{
+  "elapsed_seconds": 38.55793320799967,
+  "identity": {
+    "code": {
+      "churn_project/__init__.py": "602a628f9ba1dbee896e83dc242436275690882d14276cfa5c31113d3dfc0f25",
+      "churn_project/data.py": "311014dc003b56f2523c69dee3a16248dd9e438606d97af428c3d1acd87dfe15",
+      "churn_project/features.py": "b780ca87f43be04052c460270fe675c384e27c68d912599522e4de5112f6cdb0",
+      "churn_project/io.py": "1049665ef6281a7850f589078257c389659450288b7a46883f52795659a72980",
+      "churn_project/modeling.py": "6831dd88e84020673ea5bbd01c8db28f0c4a2b730435435eda6bde3a71293aaa",
+      "churn_project/reporting.py": "afa8dcc9f75314733d77bffce45404e3f3c258585a7ba724c2d17aa26501e714",
+      "main.py": "fc175f4e664f19dd8c8b00dc4bbb0fb141f54974298b8dafeb7c099e138c4816"
+    },
+    "config_sha256": "557f06c60e6afa4322383bc919279ac85f94ff98e4ed653e84beb6d91d8304d0",
+    "data_manifest_sha256": "655bb690ac6bc651b6891b5ad87c548451d363a84a425103a508bdfdc4369448",
+    "packages": {
+      "joblib": "1.5.3",
+      "numpy": "2.4.6",
+      "pandas": "2.3.0",
+      "pyarrow": "25.0.1",
+      "scikit-learn": "1.8.0",
+      "xgboost": "3.1.2"
+    },
+    "python": "3.11.0"
+  },
+  "run_id": "6817131280dc334b",
+  "source_passport": {
+    "broken_day_index": 62,
+    "drift_start_fraction": 0.6666666666666666,
+    "generator_version": "1.0.0",
+    "leakage_field": "tickets.retention_contact",
+    "leakage_note": "Признак проставляется постфактум и почти совпадает с оттоком; прямое включение в модель даёт неправдоподобно высокое качество.",
+    "level": "PROJECT",
+    "missing_day_indices": [
+      108,
+      124,
+      143
+    ],
+    "new_tariff": "T51",
+    "nodes": 45000,
+    "period_days": 180,
+    "period_start": "2025-07-01",
+    "regions": 90,
+    "rows": {
+      "cdr": 5800304,
+      "telemetry": 1154230,
+      "tickets": 86561
+    },
+    "seed": 20260827,
+    "skew_profile": {
+      "subscribers_above_1pct": 11,
+      "top_0_1pct_subscriber_share": 0.3503,
+      "top_1pct_node_share": 0.45,
+      "top_2_region_share": 0.3
+    },
+    "spike_days": [
+      127,
+      129,
+      160
+    ],
+    "subscribers": 50000,
+    "subscribers_seen": 49975,
+    "tariffs": 51
+  }
+}

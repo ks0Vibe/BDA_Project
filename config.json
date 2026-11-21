@@ -1,0 +1,17 @@
+{
+  "seed": 42,
+  "data": {"root": "data/tdg", "generate_if_missing": true, "include_late_delivery": false},
+  "generator": {"level": "PROJECT", "seed": 20260827, "profile": {"days": 180, "cdr": 6000000, "subs": 50000, "start": "2025-07-01"}},
+  "windows": {"lookback_days": 60, "recent_days": 30, "short_days": 7, "tickets_days": 14, "horizon_days": 30},
+  "split": {"train_cutoff": "2025-09-29", "validation_cutoff": "2025-10-29", "test_cutoff": "2025-11-28"},
+  "quality": {"max_bytes": 100000000000, "max_duration_sec": 86400, "max_charge": 1000000},
+  "models": {
+    "logistic": {"C": 1.0, "class_weight": "balanced", "max_iter": 2000},
+    "random_forest": {"n_estimators": 150, "max_depth": 12, "min_samples_leaf": 15, "class_weight": "balanced", "n_jobs": 2},
+    "xgboost": {"n_estimators": 150, "max_depth": 3, "learning_rate": 0.05, "subsample": 0.85, "colsample_bytree": 0.85, "tree_method": "hist", "n_jobs": 2},
+    "search": {"n_iter": 6, "n_splits": 3, "max_rows": 30000, "parameters": {"max_depth": [2, 3, 4], "min_child_weight": [5, 15, 30], "learning_rate": [0.03, 0.05, 0.1], "n_estimators": [100, 150, 220]}}
+  },
+  "threshold": {"objective": "cost", "false_positive_cost": 1.0, "false_negative_cost": 15.0, "grid_points": 201},
+  "artifacts": {"root": "artifacts"},
+  "logging": {"level": "INFO", "file": "logs/pipeline.log", "format": "%(asctime)s %(levelname)s %(name)s: %(message)s"}
+}

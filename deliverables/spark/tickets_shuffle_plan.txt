@@ -1,0 +1,26 @@
+== Parsed Logical Plan ==
+'Aggregate ['category, 'channel], ['category, 'channel, 'count(1) AS count#631]
++- Relation [ticket_id#0L,created_ts#1,closed_ts#2,subscriber_key#3,channel#4,category#5,text#6,resolution_code#7,retention_contact#8,dt#9] parquet
+
+== Analyzed Logical Plan ==
+category: string, channel: string, count: bigint
+Aggregate [category#5, channel#4], [category#5, channel#4, count(1) AS count#631L]
++- Relation [ticket_id#0L,created_ts#1,closed_ts#2,subscriber_key#3,channel#4,category#5,text#6,resolution_code#7,retention_contact#8,dt#9] parquet
+
+== Optimized Logical Plan ==
+Aggregate [category#5, channel#4], [category#5, channel#4, count(1) AS count#631L]
++- Project [channel#4, category#5]
+   +- InMemoryRelation [ticket_id#0L, created_ts#1, closed_ts#2, subscriber_key#3, channel#4, category#5, text#6, resolution_code#7, retention_contact#8, dt#9], StorageLevel(disk, memory, deserialized, 1 replicas)
+         +- *(1) ColumnarToRow
+            +- FileScan parquet [ticket_id#0L,created_ts#1,closed_ts#2,subscriber_key#3,channel#4,category#5,text#6,resolution_code#7,retention_contact#8,dt#9] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/work/artifacts/runs/6817131280dc334b/silver/tickets], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<ticket_id:bigint,created_ts:timestamp_ntz,closed_ts:timestamp_ntz,subscriber_key:string,ch...
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[category#5, channel#4], functions=[count(1)], output=[category#5, channel#4, count#631L])
+   +- Exchange hashpartitioning(category#5, channel#4, 8), ENSURE_REQUIREMENTS, [plan_id=274]
+      +- HashAggregate(keys=[category#5, channel#4], functions=[partial_count(1)], output=[category#5, channel#4, count#794L])
+         +- InMemoryTableScan [channel#4, category#5]
+               +- InMemoryRelation [ticket_id#0L, created_ts#1, closed_ts#2, subscriber_key#3, channel#4, category#5, text#6, resolution_code#7, retention_contact#8, dt#9], StorageLevel(disk, memory, deserialized, 1 replicas)
+                     +- *(1) ColumnarToRow
+                        +- FileScan parquet [ticket_id#0L,created_ts#1,closed_ts#2,subscriber_key#3,channel#4,category#5,text#6,resolution_code#7,retention_contact#8,dt#9] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/work/artifacts/runs/6817131280dc334b/silver/tickets], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<ticket_id:bigint,created_ts:timestamp_ntz,closed_ts:timestamp_ntz,subscriber_key:string,ch...
+

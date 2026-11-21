@@ -1,0 +1,30 @@
+== Parsed Logical Plan ==
+'Join UsingJoin(LeftOuter, [tariff_id])
+:- Relation [record_id#1059L,event_ts#1060,ingest_ts#1061,subscriber_key#1062,service_type#1063,direction#1064,duration_sec#1065,bytes_up#1066,bytes_down#1067,node_id#1068,region_id#1069L,tariff_id#1070,roaming_flag#1071,partner_code#1072,charge#1073,dt#1074] parquet
++- ResolvedHint (strategy=broadcast)
+   +- Relation [tariff_id#1092,tariff_name#1093,tariff_kind#1094,monthly_fee#1095,included_minutes#1096,included_gb#1097] csv
+
+== Analyzed Logical Plan ==
+tariff_id: string, record_id: bigint, event_ts: timestamp_ntz, ingest_ts: timestamp_ntz, subscriber_key: string, service_type: string, direction: string, duration_sec: double, bytes_up: double, bytes_down: double, node_id: string, region_id: bigint, roaming_flag: boolean, partner_code: string, charge: double, dt: date, tariff_name: string, tariff_kind: string, monthly_fee: string, included_minutes: string, included_gb: string
+Project [tariff_id#1070, record_id#1059L, event_ts#1060, ingest_ts#1061, subscriber_key#1062, service_type#1063, direction#1064, duration_sec#1065, bytes_up#1066, bytes_down#1067, node_id#1068, region_id#1069L, roaming_flag#1071, partner_code#1072, charge#1073, dt#1074, tariff_name#1093, tariff_kind#1094, monthly_fee#1095, included_minutes#1096, included_gb#1097]
++- Join LeftOuter, (tariff_id#1070 = tariff_id#1092)
+   :- Relation [record_id#1059L,event_ts#1060,ingest_ts#1061,subscriber_key#1062,service_type#1063,direction#1064,duration_sec#1065,bytes_up#1066,bytes_down#1067,node_id#1068,region_id#1069L,tariff_id#1070,roaming_flag#1071,partner_code#1072,charge#1073,dt#1074] parquet
+   +- ResolvedHint (strategy=broadcast)
+      +- Relation [tariff_id#1092,tariff_name#1093,tariff_kind#1094,monthly_fee#1095,included_minutes#1096,included_gb#1097] csv
+
+== Optimized Logical Plan ==
+Project [tariff_id#1070, record_id#1059L, event_ts#1060, ingest_ts#1061, subscriber_key#1062, service_type#1063, direction#1064, duration_sec#1065, bytes_up#1066, bytes_down#1067, node_id#1068, region_id#1069L, roaming_flag#1071, partner_code#1072, charge#1073, dt#1074, tariff_name#1093, tariff_kind#1094, monthly_fee#1095, included_minutes#1096, included_gb#1097]
++- Join LeftOuter, (tariff_id#1070 = tariff_id#1092), rightHint=(strategy=broadcast)
+   :- Relation [record_id#1059L,event_ts#1060,ingest_ts#1061,subscriber_key#1062,service_type#1063,direction#1064,duration_sec#1065,bytes_up#1066,bytes_down#1067,node_id#1068,region_id#1069L,tariff_id#1070,roaming_flag#1071,partner_code#1072,charge#1073,dt#1074] parquet
+   +- Filter isnotnull(tariff_id#1092)
+      +- Relation [tariff_id#1092,tariff_name#1093,tariff_kind#1094,monthly_fee#1095,included_minutes#1096,included_gb#1097] csv
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- Project [tariff_id#1070, record_id#1059L, event_ts#1060, ingest_ts#1061, subscriber_key#1062, service_type#1063, direction#1064, duration_sec#1065, bytes_up#1066, bytes_down#1067, node_id#1068, region_id#1069L, roaming_flag#1071, partner_code#1072, charge#1073, dt#1074, tariff_name#1093, tariff_kind#1094, monthly_fee#1095, included_minutes#1096, included_gb#1097]
+   +- BroadcastHashJoin [tariff_id#1070], [tariff_id#1092], LeftOuter, BuildRight, false
+      :- FileScan parquet [record_id#1059L,event_ts#1060,ingest_ts#1061,subscriber_key#1062,service_type#1063,direction#1064,duration_sec#1065,bytes_up#1066,bytes_down#1067,node_id#1068,region_id#1069L,tariff_id#1070,roaming_flag#1071,partner_code#1072,charge#1073,dt#1074] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/work/artifacts/runs/6817131280dc334b/silver/cdr], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<record_id:bigint,event_ts:timestamp_ntz,ingest_ts:timestamp_ntz,subscriber_key:string,serv...
+      +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=402]
+         +- Filter isnotnull(tariff_id#1092)
+            +- FileScan csv [tariff_id#1092,tariff_name#1093,tariff_kind#1094,monthly_fee#1095,included_minutes#1096,included_gb#1097] Batched: false, DataFilters: [isnotnull(tariff_id#1092)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/work/data/tdg/raw/dictionaries/tariffs.csv], PartitionFilters: [], PushedFilters: [IsNotNull(tariff_id)], ReadSchema: struct<tariff_id:string,tariff_name:string,tariff_kind:string,monthly_fee:string,included_minutes...
+

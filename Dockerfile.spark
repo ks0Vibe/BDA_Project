@@ -1,0 +1,7 @@
+FROM bda-churn:local
+RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir pyspark==4.0.1
+ENV SPARK_LOCAL_IP=127.0.0.1
+COPY scripts/spark_analysis.py /app/scripts/spark_analysis.py
+ENTRYPOINT ["python", "/app/scripts/spark_analysis.py"]

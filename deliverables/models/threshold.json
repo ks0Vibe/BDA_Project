@@ -1,0 +1,9 @@
+{
+  "false_negative_cost": 15.0,
+  "false_positive_cost": 1.0,
+  "grid_points": 201,
+  "model": "XGBoost",
+  "objective": "cost",
+  "selected_on": "validation",
+  "threshold": 0.045
+}

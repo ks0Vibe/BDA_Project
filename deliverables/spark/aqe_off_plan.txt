@@ -1,0 +1,22 @@
+== Parsed Logical Plan ==
+'Aggregate ['region_id], ['region_id, 'count(1) AS count#1405]
++- Relation [record_id#1059L,event_ts#1060,ingest_ts#1061,subscriber_key#1062,service_type#1063,direction#1064,duration_sec#1065,bytes_up#1066,bytes_down#1067,node_id#1068,region_id#1069L,tariff_id#1070,roaming_flag#1071,partner_code#1072,charge#1073,dt#1074] parquet
+
+== Analyzed Logical Plan ==
+region_id: bigint, count: bigint
+Aggregate [region_id#1069L], [region_id#1069L, count(1) AS count#1405L]
++- Relation [record_id#1059L,event_ts#1060,ingest_ts#1061,subscriber_key#1062,service_type#1063,direction#1064,duration_sec#1065,bytes_up#1066,bytes_down#1067,node_id#1068,region_id#1069L,tariff_id#1070,roaming_flag#1071,partner_code#1072,charge#1073,dt#1074] parquet
+
+== Optimized Logical Plan ==
+Aggregate [region_id#1069L], [region_id#1069L, count(1) AS count#1405L]
++- Project [region_id#1069L]
+   +- Relation [record_id#1059L,event_ts#1060,ingest_ts#1061,subscriber_key#1062,service_type#1063,direction#1064,duration_sec#1065,bytes_up#1066,bytes_down#1067,node_id#1068,region_id#1069L,tariff_id#1070,roaming_flag#1071,partner_code#1072,charge#1073,dt#1074] parquet
+
+== Physical Plan ==
+*(2) HashAggregate(keys=[region_id#1069L], functions=[count(1)], output=[region_id#1069L, count#1405L])
++- Exchange hashpartitioning(region_id#1069L, 8), ENSURE_REQUIREMENTS, [plan_id=1434]
+   +- *(1) HashAggregate(keys=[region_id#1069L], functions=[partial_count(1)], output=[region_id#1069L, count#1424L])
+      +- *(1) Project [region_id#1069L]
+         +- *(1) ColumnarToRow
+            +- FileScan parquet [region_id#1069L,dt#1074] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/work/artifacts/runs/6817131280dc334b/silver/cdr], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<region_id:bigint>
+

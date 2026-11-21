@@ -1,0 +1,38 @@
+[
+  {
+    "cutoff": "2025-09-29",
+    "horizon_end": "2025-10-29",
+    "max_closed_used": "2025-09-28 23:55:11",
+    "max_event": "2025-09-28 23:57:26",
+    "max_ingest": "2025-09-28 23:59:54",
+    "max_ticket_created": "2025-09-28 23:55:53",
+    "n_positive": 1210,
+    "n_rows": 48146,
+    "positive_rate": 0.025131890499729987,
+    "split": "train"
+  },
+  {
+    "cutoff": "2025-10-29",
+    "horizon_end": "2025-11-28",
+    "max_closed_used": "2025-10-28 23:57:16",
+    "max_event": "2025-10-28 23:59:13",
+    "max_ingest": "2025-10-28 23:59:56",
+    "max_ticket_created": "2025-10-28 23:59:55",
+    "n_positive": 1278,
+    "n_rows": 46936,
+    "positive_rate": 0.027228566558718255,
+    "split": "validation"
+  },
+  {
+    "cutoff": "2025-11-28",
+    "horizon_end": "2025-12-28",
+    "max_closed_used": "2025-11-27 23:56:13",
+    "max_event": "2025-11-27 23:58:26",
+    "max_ingest": "2025-11-27 23:59:55",
+    "max_ticket_created": "2025-11-27 23:59:00",
+    "n_positive": 1182,
+    "n_rows": 45658,
+    "positive_rate": 0.025888124753602873,
+    "split": "test"
+  }
+]

@@ -1,0 +1,30 @@
+== Parsed Logical Plan ==
+'Aggregate ['subscriber_key], ['subscriber_key, 'sum('count) AS count#1216]
++- Aggregate [subscriber_key#1062, salt#1196L], [subscriber_key#1062, salt#1196L, count(1) AS count#1197L]
+   +- Project [record_id#1059L, event_ts#1060, ingest_ts#1061, subscriber_key#1062, service_type#1063, direction#1064, duration_sec#1065, bytes_up#1066, bytes_down#1067, node_id#1068, region_id#1069L, tariff_id#1070, roaming_flag#1071, partner_code#1072, charge#1073, dt#1074, pmod(record_id#1059L, cast(8 as bigint)) AS salt#1196L]
+      +- Relation [record_id#1059L,event_ts#1060,ingest_ts#1061,subscriber_key#1062,service_type#1063,direction#1064,duration_sec#1065,bytes_up#1066,bytes_down#1067,node_id#1068,region_id#1069L,tariff_id#1070,roaming_flag#1071,partner_code#1072,charge#1073,dt#1074] parquet
+
+== Analyzed Logical Plan ==
+subscriber_key: string, count: bigint
+Aggregate [subscriber_key#1062], [subscriber_key#1062, sum(count#1197L) AS count#1216L]
++- Aggregate [subscriber_key#1062, salt#1196L], [subscriber_key#1062, salt#1196L, count(1) AS count#1197L]
+   +- Project [record_id#1059L, event_ts#1060, ingest_ts#1061, subscriber_key#1062, service_type#1063, direction#1064, duration_sec#1065, bytes_up#1066, bytes_down#1067, node_id#1068, region_id#1069L, tariff_id#1070, roaming_flag#1071, partner_code#1072, charge#1073, dt#1074, pmod(record_id#1059L, cast(8 as bigint)) AS salt#1196L]
+      +- Relation [record_id#1059L,event_ts#1060,ingest_ts#1061,subscriber_key#1062,service_type#1063,direction#1064,duration_sec#1065,bytes_up#1066,bytes_down#1067,node_id#1068,region_id#1069L,tariff_id#1070,roaming_flag#1071,partner_code#1072,charge#1073,dt#1074] parquet
+
+== Optimized Logical Plan ==
+Aggregate [subscriber_key#1062], [subscriber_key#1062, sum(count#1197L) AS count#1216L]
++- Aggregate [subscriber_key#1062, salt#1196L], [subscriber_key#1062, count(1) AS count#1197L]
+   +- Project [subscriber_key#1062, pmod(record_id#1059L, 8) AS salt#1196L]
+      +- Relation [record_id#1059L,event_ts#1060,ingest_ts#1061,subscriber_key#1062,service_type#1063,direction#1064,duration_sec#1065,bytes_up#1066,bytes_down#1067,node_id#1068,region_id#1069L,tariff_id#1070,roaming_flag#1071,partner_code#1072,charge#1073,dt#1074] parquet
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[subscriber_key#1062], functions=[sum(count#1197L)], output=[subscriber_key#1062, count#1216L])
+   +- Exchange hashpartitioning(subscriber_key#1062, 8), ENSURE_REQUIREMENTS, [plan_id=1408]
+      +- HashAggregate(keys=[subscriber_key#1062], functions=[partial_sum(count#1197L)], output=[subscriber_key#1062, sum#1281L])
+         +- HashAggregate(keys=[subscriber_key#1062, salt#1196L], functions=[count(1)], output=[subscriber_key#1062, count#1197L])
+            +- Exchange hashpartitioning(subscriber_key#1062, salt#1196L, 8), ENSURE_REQUIREMENTS, [plan_id=1404]
+               +- HashAggregate(keys=[subscriber_key#1062, salt#1196L], functions=[partial_count(1)], output=[subscriber_key#1062, salt#1196L, count#1283L])
+                  +- Project [subscriber_key#1062, pmod(record_id#1059L, 8) AS salt#1196L]
+                     +- FileScan parquet [record_id#1059L,subscriber_key#1062,dt#1074] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/work/artifacts/runs/6817131280dc334b/silver/cdr], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<record_id:bigint,subscriber_key:string>
+

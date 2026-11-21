@@ -1,0 +1,38 @@
+{
+  "spark_version": "4.0.1",
+  "mode": "local[2]",
+  "timings_seconds": {
+    "dataframe_quality": 0.594026332999988,
+    "rdd_quality": 0.774131667000006,
+    "aggregation_uncached": 0.4128090000000384,
+    "cache_materialization": 0.6564342920000854,
+    "aggregation_cached": 0.10893387499993423,
+    "cdr_aggregation": 0.9233155420000685,
+    "salting_equivalence": 3.518462793000026
+  },
+  "tickets_rows": 85104,
+  "quality_dataframe_count": 44759,
+  "quality_rdd_count": 44759,
+  "categories": [
+    {
+      "category": "quality",
+      "count": 44759
+    },
+    {
+      "category": "other",
+      "count": 5584
+    },
+    {
+      "category": "billing",
+      "count": 23902
+    },
+    {
+      "category": "connection",
+      "count": 10859
+    }
+  ],
+  "cdr_rows": 5668176,
+  "largest_subscriber_events": 221680,
+  "salting_mismatches": 0,
+  "checks_passed": true
+}
