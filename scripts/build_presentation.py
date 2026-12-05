@@ -28,10 +28,6 @@ class Deck:
         self.current.background.fill.fore_color.rgb = RGBColor.from_string(NAVY if dark else LIGHT)
         self.ops = []
         self.pages.append((dark, self.ops))
-        number = len(self.pages)
-        self.text(.55, .23, 10, .25, 'РТК ИТ  /  УЧЕБНЫЙ ПРОЕКТ BDA', 10, 'FF6B2B' if dark else TEAL, bold=True)
-        self.text(.55, 7.1, 11, .2, 'ПРОГНОЗ ОТТОКА  ·  TDG GENERATOR  ·  СИНТЕТИЧЕСКИЕ ДАННЫЕ', 9, GRAY)
-        self.text(12.05, 7.04, .8, .3, f'{number:02d} / 06', 11, WHITE if dark else NAVY)
 
     def rect(self, x, y, w, h, color, radius=False):
         shape = self.current.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE if radius else MSO_SHAPE.RECTANGLE,
@@ -147,12 +143,10 @@ def main():
     deck.slide(dark=True)
     deck.rect(.6, 1.05, .1, 1.65, 'FF6B2B')
     deck.text(.95, 1.02, 11.6, 1.7, 'Прогноз оттока\nабонентов связи', 40, WHITE, True)
-    deck.text(.95, 3.12, 11.5, .7, 'Big Data Analytics · итоговый проект', 23, 'D8C8EE')
     for x, value, label in [(1.0, '30 дней', 'горизонт прогноза'),
                              (5.0, '50 000', 'абонентов TDG'), (9.1, '180', 'дней наблюдений')]:
         deck.text(x, 4.45, 3.3, .9, value, 40, WHITE, True)
         deck.text(x, 5.5, 3.3, .5, label, 17, 'D8C8EE')
-    deck.text(.95, 6.35, 11.5, .4, 'ks0Vibe  ·  github.com/ks0Vibe/BDA_Project  ·  2026', 15, 'D8C8EE')
     deck.note('Учебный проект прогнозирует уход абонента в следующие 30 суток. '
               'Все данные синтетические и воспроизводятся локальным TDG Generator. '
               'Автор репозитория: ks0Vibe. Демо доступно через Docker Compose.')
@@ -190,7 +184,6 @@ def main():
             deck.text(x+2.85, 2.8, .25, .4, '›', 23, TEAL, True)
     deck.rect(.55, 4.35, 12.2, 1.2, PALE, True)
     deck.text(.8, 4.6, 11.7, .8, 'Test → model.joblib + метрики → SHA-256 → публикация\nПрогнозы → PostgreSQL → Streamlit BI: метрики, очередь риска, выгрузка CSV', 19, NAVY)
-    deck.text(.75, 6.0, 11.8, .65, 'DVC: snapshot признаков · Docker Compose: 3 сервиса · GitHub Actions: pytest и образы', 16, GRAY)
     deck.note('Сырой слой проверяется по MANIFEST, очистка выполняется по дневным партициям. '
               'Признаки доступны строго до cutoff. Метки формируются отдельно из churn_truth. '
               'Pipeline хранит все преобразования; отдельный scaler при прогнозе не нужен. '
@@ -215,8 +208,7 @@ def main():
         deck.rect(x, y, 2.15, 1.4, PALE, True)
         deck.text(x+.17, y+.1, 1.8, .65, f'{value:.3f}', 30, TEAL, True)
         deck.text(x+.17, y+.92, 1.8, .35, label, 15, NAVY)
-    deck.text(.75, 5.45, 11.8, .55, 'Демо: docker compose up --build → http://localhost:8501', 21, NAVY, True)
-    deck.text(.75, 6.17, 11.8, .45, 'В BI: метрики → распределение риска → клиенты → CSV. Порог выбран на validation.', 16, GRAY)
+    deck.text(.75, 5.45, 11.8, .55, 'Демо: http://localhost:8501', 21, NAVY, True)
     deck.note(f"Выбран {winner} по validation ROC-AUC. На test: AUC {met['roc_auc']:.4f}, "
               f"AP {met['average_precision']:.4f}, recall {met['recall']:.4f}, precision {met['precision']:.4f}. "
               'Показываем localhost:8501 после завершения pipeline: версию, графики и выгрузку. '
@@ -233,7 +225,6 @@ def main():
         deck.rect(x, 2.1, 5.9, 3.6, PALE if x > 1 else WHITE, True)
         deck.text(x+.25, 2.4, 5.4, .55, title, 21, TEAL, True)
         deck.text(x+.25, 3.25, 5.4, 2.1, text, 18, NAVY)
-    deck.text(.75, 6.1, 11.7, .6, 'DVC хранит версию data/features.parquet; Git хранит код и указатель на данные.', 17, GRAY)
     deck.note('Тесты проверяют временные границы, запрет утечки и выбор порога. '
               'Проверка артефактов распознаёт повреждения. Повторный запуск использует кэш. '
               'При ошибке загрузки PostgreSQL откатывает транзакцию; повтор не создаёт дубли. '
