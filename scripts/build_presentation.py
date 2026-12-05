@@ -208,7 +208,6 @@ def main():
         deck.rect(x, y, 2.15, 1.4, PALE, True)
         deck.text(x+.17, y+.1, 1.8, .65, f'{value:.3f}', 30, TEAL, True)
         deck.text(x+.17, y+.92, 1.8, .35, label, 15, NAVY)
-    deck.text(.75, 5.45, 11.8, .55, 'Демо: http://localhost:8501', 21, NAVY, True)
     deck.note(f"Выбран {winner} по validation ROC-AUC. На test: AUC {met['roc_auc']:.4f}, "
               f"AP {met['average_precision']:.4f}, recall {met['recall']:.4f}, precision {met['precision']:.4f}. "
               'Показываем localhost:8501 после завершения pipeline: версию, графики и выгрузку. '
