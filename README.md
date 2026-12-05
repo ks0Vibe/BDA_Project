@@ -89,13 +89,17 @@ Git хранит [data/features.parquet.dvc](data/features.parquet.dvc), сам 
 в DVC. Snapshot содержит `train`, `validation`, `test`, метки, идентификатор,
 дату среза и 24 разрешённых признака; экспериментальный признак утечки исключён.
 
-**Проверенный remote по умолчанию — локальный `.dvc-storage/`.** Проверены
-`dvc push` и восстановление через `dvc pull`. Этот каталог не попадает в Git.
-Также настроен remote `gdrive` на [папку Google Drive](https://drive.google.com/drive/folders/1WlomcBsQxksvH7DfieTUCsDB9fErJtsp).
-Загрузка туда ещё не выполнена: Google блокирует стандартное OAuth-приложение DVC.
-Для завершения подключения нужен собственный OAuth-клиент Google типа Desktop app.
-После клонирования локальный remote другой машины недоступен: сначала воспроизведите
-snapshot из TDG командами выше либо завершите авторизацию и загрузку в Google Drive.
+**Remote по умолчанию — `gdrive`: [папка Google Drive](https://drive.google.com/drive/folders/1WlomcBsQxksvH7DfieTUCsDB9fErJtsp).**
+Snapshot признаков загружен через `dvc push`. Проверен `dvc pull` в отдельном
+репозитории с пустым кэшем: SHA-256 скачанного файла совпал с исходным.
+Результат проверки записан в [deliverables/validation.json](deliverables/validation.json).
+
+Авторизация выполнена через собственный OAuth-клиент Google типа Desktop app.
+Настройки клиента и токены хранятся локально и не входят в Git. На другой машине
+нужен Google-аккаунт с доступом к папке и локальная настройка OAuth по инструкции
+ниже, затем `dvc pull`. Без подключения Drive исходные данные и snapshot можно
+воспроизвести локально из TDG. Дополнительный remote `local` указывает на
+`.dvc-storage/` текущей машины; для него тоже проверены push и восстановление.
 
 ```bash
 # После локального обучения:
@@ -131,9 +135,9 @@ dvc push -r gdrive
 ```
 
 Скрипт сохраняет ID и секрет клиента только в игнорируемом `.dvc/config.local`.
-JSON и OAuth-токены не добавляются в Git. После успешного `dvc push` нужно
-проверить восстановление `dvc pull` с чистым кэшем; только после этого подключение
-можно считать проверенным. До авторизации доступны локальный remote и генерация TDG.
+JSON и OAuth-токены не добавляются в Git. Для скачивания существующего snapshot
+после настройки выполните `dvc pull -r gdrive`. Для сохранения новой версии —
+`dvc add data/features.parquet`, затем `dvc push -r gdrive`.
 
 Можно передать `--service-account /absolute/path/to/key.json`, предварительно
 предоставив этому аккаунту доступ к папке. Путь к ключу хранится только

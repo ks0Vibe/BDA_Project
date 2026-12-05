@@ -22,11 +22,15 @@
     "run_id": "b172ab500894a18a"
   },
   "dvc": {
+    "features_bytes": 8440725,
     "features_sha256": "077fe61cbc96a55bb1084bbba8ff7fceca0a565ba9acaf7b090af09f8bbdfc63",
     "fresh_cache_restore_passed": true,
-    "google_drive_authorization_status": "blocked_default_dvc_oauth_app; custom_desktop_oauth_required",
-    "google_drive_connected": false,
+    "google_drive_authorization_status": "custom_desktop_oauth_authorized",
+    "google_drive_connected": true,
+    "google_drive_features_sha256": "077fe61cbc96a55bb1084bbba8ff7fceca0a565ba9acaf7b090af09f8bbdfc63",
     "google_drive_folder_id": "1WlomcBsQxksvH7DfieTUCsDB9fErJtsp",
+    "google_drive_fresh_cache_restore_passed": true,
+    "google_drive_push_passed": true,
     "google_drive_remote_configured": true,
     "local_push_pull_passed": true
   },

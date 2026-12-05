@@ -1,6 +1,6 @@
 [core]
     analytics = false
-    remote = local
+    remote = gdrive
 [cache]
     type = copy
 ['remote "local"']
