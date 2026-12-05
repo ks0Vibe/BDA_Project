@@ -19,6 +19,7 @@ __pycache__
 secrets
 *credentials*.json
 *service-account*.json
+client_secret*.json
 deliverables
 tests
 .pytest_cache

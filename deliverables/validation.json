@@ -24,7 +24,10 @@
   "dvc": {
     "features_sha256": "077fe61cbc96a55bb1084bbba8ff7fceca0a565ba9acaf7b090af09f8bbdfc63",
     "fresh_cache_restore_passed": true,
+    "google_drive_authorization_status": "blocked_default_dvc_oauth_app; custom_desktop_oauth_required",
     "google_drive_connected": false,
+    "google_drive_folder_id": "1WlomcBsQxksvH7DfieTUCsDB9fErJtsp",
+    "google_drive_remote_configured": true,
     "local_push_pull_passed": true
   },
   "historical_boundaries_passed": true,

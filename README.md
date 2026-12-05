@@ -89,11 +89,13 @@ Git хранит [data/features.parquet.dvc](data/features.parquet.dvc), сам 
 в DVC. Snapshot содержит `train`, `validation`, `test`, метки, идентификатор,
 дату среза и 24 разрешённых признака; экспериментальный признак утечки исключён.
 
-**Текущий remote — локальный `.dvc-storage/`.** Проверены `dvc push` и восстановление
-через `dvc pull`. Этот каталог не попадает в Git. Google Drive пока не подключён:
-владелец не предоставил папку и авторизацию. После клонирования локальный remote
-другой машины недоступен: сначала воспроизведите snapshot из TDG командами выше
-или подключите заполненную папку Google Drive.
+**Проверенный remote по умолчанию — локальный `.dvc-storage/`.** Проверены
+`dvc push` и восстановление через `dvc pull`. Этот каталог не попадает в Git.
+Также настроен remote `gdrive` на [папку Google Drive](https://drive.google.com/drive/folders/1WlomcBsQxksvH7DfieTUCsDB9fErJtsp).
+Загрузка туда ещё не выполнена: Google блокирует стандартное OAuth-приложение DVC.
+Для завершения подключения нужен собственный OAuth-клиент Google типа Desktop app.
+После клонирования локальный remote другой машины недоступен: сначала воспроизведите
+snapshot из TDG командами выше либо завершите авторизацию и загрузку в Google Drive.
 
 ```bash
 # После локального обучения:
@@ -106,7 +108,7 @@ git add data/features.parquet.dvc
 git commit -m "Update feature snapshot"
 ```
 
-Для Google Drive создайте папку, скопируйте её ссылку и выполните:
+Для новой папки Google Drive скопируйте её ссылку и выполните:
 
 ```bash
 python scripts/configure_dvc_gdrive.py 'https://drive.google.com/drive/folders/YOUR_FOLDER_ID'
@@ -115,6 +117,23 @@ git add .dvc/config
 git commit -m "Configure Google Drive DVC remote"
 git push
 ```
+
+Если Google показывает «Это приложение заблокировано», в Google Cloud создайте
+собственный проект, включите Google Drive API, настройте Google Auth Platform
+(External, ваш аккаунт в Test users) и создайте OAuth-клиент типа Desktop app.
+Скачайте JSON клиента и передайте его локальный путь:
+
+```bash
+python scripts/configure_dvc_gdrive.py \
+  'https://drive.google.com/drive/folders/1WlomcBsQxksvH7DfieTUCsDB9fErJtsp' \
+  --oauth-client '/absolute/path/to/client_secret.json'
+dvc push -r gdrive
+```
+
+Скрипт сохраняет ID и секрет клиента только в игнорируемом `.dvc/config.local`.
+JSON и OAuth-токены не добавляются в Git. После успешного `dvc push` нужно
+проверить восстановление `dvc pull` с чистым кэшем; только после этого подключение
+можно считать проверенным. До авторизации доступны локальный remote и генерация TDG.
 
 Можно передать `--service-account /absolute/path/to/key.json`, предварительно
 предоставив этому аккаунту доступ к папке. Путь к ключу хранится только

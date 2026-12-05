@@ -20,6 +20,7 @@ spark-warehouse/
 secrets/
 *credentials*.json
 *service-account*.json
+client_secret*.json
 .pytest_cache/
 .dvc-storage/
 deliverables/slides_preview/

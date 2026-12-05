@@ -5,3 +5,5 @@
     type = copy
 ['remote "local"']
     url = ../.dvc-storage
+['remote "gdrive"']
+    url = gdrive://1WlomcBsQxksvH7DfieTUCsDB9fErJtsp
