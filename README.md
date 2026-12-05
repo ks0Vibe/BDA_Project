@@ -1,6 +1,7 @@
 # Прогноз оттока абонентов · Big Data Analytics
 
-[![CI](https://github.com/ks0Vibe/BDA_Project/actions/workflows/ci.yml/badge.svg)](https://github.com/ks0Vibe/BDA_Project/actions/workflows/ci.yml)
+**Статус CI:** [workflow подготовлен](docs/ci.yml), активация в GitHub Actions ожидает
+разрешения `workflow` у токена публикации. Остальные изменения загружены в `main`.
 
 Модель оценивает уход абонента **в следующие 30 дней** по истории CDR,
 обращениям в поддержку и качеству сети. Данные синтетические: локальный TDG
@@ -148,7 +149,7 @@ BI показывает результаты выбранной версии и�
 | `config.json` | Параметры воспроизводимого полного запуска |
 | `data/features.parquet.dvc`, `.dvc/` | Версия набора признаков и настройки DVC |
 | `Dockerfile`, `Dockerfile.bi`, `docker-compose.yml`, `bi/` | Контейнеры и BI |
-| `.github/workflows/ci.yml`, `tests/` | CI и тесты |
+| `docs/ci.yml`, `tests/` | Готовый workflow CI и тесты; активация workflow ожидает прав GitHub |
 | `deliverables/models/` | Финальный Pipeline, список признаков, порог, метрики |
 | `deliverables/reports/`, `deliverables/figures/` | Анализ качества данных, модели, ошибок и графики |
 | `deliverables/run.json`, `deliverables/validation.json` | Происхождение результатов и протокол проверок |
@@ -164,7 +165,13 @@ Gold, карантин, все обученные модели, отчёты и 
 
 ## Проверки и GitHub Actions
 
-На каждый `push` и `pull_request` [CI](.github/workflows/ci.yml) запускает `pytest`
+Подготовленный [workflow CI](docs/ci.yml) запускает `pytest` на каждый `push`
+и `pull_request` после активации в `.github/workflows/ci.yml`. Сейчас GitHub
+отклоняет загрузку в этот путь: у токена нет разрешения `workflow`. Готовый
+файл сохранён в `docs/ci.yml` для просмотра и ручного переноса; локально
+`.github/workflows/ci.yml` находится в отдельном коммите для последующей отправки.
+
+Workflow запускает тесты
 с отдельной PostgreSQL, проверяет Compose и DVC-метаданные, собирает образы
 pipeline и BI и проверяет импорты в контейнере. Секреты Google Drive для CI не нужны.
 Workflow проверяет сборку; автоматического развёртывания или публикации образов нет.
