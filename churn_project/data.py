@@ -60,7 +60,9 @@ def source_fingerprint(root):
         path = root / row.path
         if not path.is_file() or path.stat().st_size != row.bytes or sha256(path) != row.sha256:
             raise ValueError(f'Нарушена целостность TDG: {path}')
-    actual = {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}
+    # Finder создаёт метаданные даже при обычном просмотре папки на macOS.
+    actual = {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()
+              and p.name != '.DS_Store' and not p.name.startswith('._')}
     expected = set(manifest.path) | {'MANIFEST.csv', 'generation_config.json'}
     if actual - expected:
         raise ValueError(f'Незарегистрированные исходные файлы: {sorted(actual - expected)}')

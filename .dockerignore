@@ -12,3 +12,13 @@ dist
 __pycache__
 **/__pycache__
 .DS_Store
+.dvc
+.dvc-storage
+.env
+.env.*
+secrets
+*credentials*.json
+*service-account*.json
+deliverables
+tests
+.pytest_cache

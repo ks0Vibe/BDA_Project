@@ -1,9 +1,10 @@
 {
-  "elapsed_seconds": 38.55793320799967,
+  "elapsed_seconds": 38.37097375001758,
   "identity": {
     "code": {
       "churn_project/__init__.py": "602a628f9ba1dbee896e83dc242436275690882d14276cfa5c31113d3dfc0f25",
-      "churn_project/data.py": "311014dc003b56f2523c69dee3a16248dd9e438606d97af428c3d1acd87dfe15",
+      "churn_project/data.py": "35e32fa3aa3e841b97857c4c9666ca465d1bb719f3fd158bee50eba2ba988d52",
+      "churn_project/delivery.py": "a52ddb697be40c8620b6739d80bd53717a86ef4d440949576b22558c1c1bcf1d",
       "churn_project/features.py": "b780ca87f43be04052c460270fe675c384e27c68d912599522e4de5112f6cdb0",
       "churn_project/io.py": "1049665ef6281a7850f589078257c389659450288b7a46883f52795659a72980",
       "churn_project/modeling.py": "6831dd88e84020673ea5bbd01c8db28f0c4a2b730435435eda6bde3a71293aaa",
@@ -22,7 +23,7 @@
     },
     "python": "3.11.0"
   },
-  "run_id": "6817131280dc334b",
+  "run_id": "0652dfb95ef04282",
   "source_passport": {
     "broken_day_index": 62,
     "drift_start_fraction": 0.6666666666666666,

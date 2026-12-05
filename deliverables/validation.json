@@ -1,5 +1,18 @@
 {
   "artifact_files_checked": 570,
+  "compose": {
+    "bi_app_test_passed": true,
+    "bi_health_passed": true,
+    "full_pipeline_success": true,
+    "postgres_prediction_rows": 45658,
+    "repeat_cache_hit": true,
+    "run_id": "010445ceb1f8f4fa",
+    "services": [
+      "pipeline",
+      "db",
+      "bi"
+    ]
+  },
   "corruption_detection_passed": true,
   "docker": {
     "artifact_hashes_valid": true,
@@ -8,14 +21,32 @@
     "repeat_cache_hit": true,
     "run_id": "b172ab500894a18a"
   },
+  "dvc": {
+    "features_sha256": "077fe61cbc96a55bb1084bbba8ff7fceca0a565ba9acaf7b090af09f8bbdfc63",
+    "fresh_cache_restore_passed": true,
+    "google_drive_connected": false,
+    "local_push_pull_passed": true
+  },
   "historical_boundaries_passed": true,
   "inference_rows_checked": 45658,
   "inference_without_labels_passed": true,
   "model_reload_matches_predictions": true,
   "non_overlapping_label_horizons_passed": true,
+  "presentation": {
+    "pdf_pages": 6,
+    "slides": 6,
+    "speaker_notes_present": true
+  },
+  "pytest": {
+    "finder_metadata_regression_passed": true,
+    "passed": 10,
+    "postgresql_integration_passed": true,
+    "rollback_and_repeat_publish_passed": true,
+    "skipped": 0
+  },
   "repeat_all_artifact_hashes_equal": true,
   "repeat_cache_hit": true,
-  "run_id": "6817131280dc334b",
+  "run_id": "0652dfb95ef04282",
   "spark": {
     "categories": [
       {

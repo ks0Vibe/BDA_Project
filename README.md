@@ -1,158 +1,218 @@
-# Прогноз оттока абонентов — Big Data Analytics
+# Прогноз оттока абонентов · Big Data Analytics
 
-Проект прогнозирует отток на **30 дней вперёд** по CDR, обращениям в поддержку
-и качеству сети. Источник — локальный **TDG Generator**, без скачивания чужих данных.
-Исходные 16 ноутбуков и 18 презентаций изучены; их соответствие реализации описано
-в [docs/sources_review.md](docs/sources_review.md).
+[![CI](https://github.com/ks0Vibe/BDA_Project/actions/workflows/ci.yml/badge.svg)](https://github.com/ks0Vibe/BDA_Project/actions/workflows/ci.yml)
 
-Учебные презентации и исходные домашние работы хранятся локально в
-`course_materials/presentations/` и `course_materials/notebooks/`.
-Каталог `course_materials/` исключён из Git, Docker-контекста и архива проекта.
-В репозитории остаётся итоговый ноутбук `Churn_Project.ipynb`.
+Модель оценивает уход абонента **в следующие 30 дней** по истории CDR,
+обращениям в поддержку и качеству сети. Данные синтетические: локальный TDG
+Generator создаёт 180 суток наблюдений для 50 000 абонентов. Получено
+5 800 304 CDR, 86 561 обращение и 1 154 230 записей телеметрии.
 
-Начните с [итогового ноутбука](Churn_Project.ipynb),
-[презентации на 5 слайдов](presentation.pptx) или
-[итогового отчёта](deliverables/reports/modeling_report.md).
+**Репозиторий для сдачи:** https://github.com/ks0Vibe/BDA_Project
 
-## Результат
+Материалы защиты: [6 слайдов PPTX](presentation.pptx), [PDF](presentation.pdf),
+[заметки докладчика](docs/defense_notes.md), [архитектура Mermaid](architecture.md),
+[схема PNG](architecture.png), [итоговый ноутбук](Churn_Project.ipynb).
+Презентация использует единое фиолетовое оформление; официальный мастер РТК ИТ
+не предоставлен. Структура: титул → задача → архитектура → демо и результаты →
+надёжность → улучшения и выводы.
 
-Рабочая модель выбирается по validation ROC-AUC из Logistic Regression, Random Forest
-и XGBoost с Random Search. Последующий временной test не участвует в выборе модели
-и порога. Метрики выполненного запуска находятся в `deliverables/models/metrics.json`.
-Сохранённая модель включает импутацию и все необходимые преобразования.
+## Быстрый запуск: Docker Compose
 
-Профиль TDG `PROJECT`: 180 суток с 01.07.2025, 50 000 абонентов, целевой бюджет
-6 млн CDR до отсева ушедших клиентов; фактически получено 5 800 304 CDR.
-Это дополнительный профиль через адаптер, исходники генератора не изменены.
-XS даёт только 30 дней и не позволяет честно проверить 30-дневный прогноз.
-В `config.json` доступны как этот профиль, так и стандартные уровни TDG; для другого
-периода нужно согласовать даты срезов и использовать отдельный `data.root`.
+Нужны Git и Docker с Compose v2. Рекомендуется от 4 ГБ RAM и 5 ГБ свободного
+диска с учётом образов. Выполняйте команды из корня проекта.
 
-## Установка
+```bash
+git clone https://github.com/ks0Vibe/BDA_Project.git
+cd BDA_Project
+docker compose up --build
+```
 
-Python 3.11. Команды выполняются из BDA:
+Compose запускает три сервиса:
+
+| Сервис | Назначение |
+| --- | --- |
+| `pipeline` | Генерация данных, очистка, признаки, обучение, snapshot DVC, публикация прогнозов |
+| `db` | PostgreSQL 16: таблицы `pipeline_runs` и `predictions`, данные в Docker volume |
+| `bi` | Streamlit: метрики моделей, распределение риска, очередь клиентов и экспорт CSV |
+
+После успешного завершения `pipeline` откройте **http://localhost:8501**.
+Первый запуск генерирует около 0,9 ГБ исходных данных; время зависит от машины.
+`pipeline` — одноразовый сервис, код завершения `0` ожидаем. BI запускается
+после него, БД должна пройти healthcheck. Внешний доступ к PostgreSQL не нужен.
+
+```bash
+docker compose ps -a
+docker compose logs pipeline
+docker compose up -d              # повторный запуск; обучение использует проверенный кэш
+docker compose down               # остановка с сохранением данных БД
+```
+
+Исходные данные находятся в `data/tdg`, контейнерные артефакты —
+`artifacts/compose`, логи — `logs/compose`. Они сохраняются на хосте.
+Необязательные параметры БД и порт BI задаются через `.env` по образцу
+[.env.example](.env.example). Значения по умолчанию предназначены для локального демо.
+Повторная публикация одного `run_id` заменяет его прогнозы внутри транзакции:
+дубли не появляются, ошибка откатывает изменения.
+
+## Локальная установка
+
+Python 3.11. Основной pipeline работает на pandas / scikit-learn / XGBoost;
+Java нужна только дополнительному Spark-этапу.
 
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python main.py --config config.json
+python scripts/export_results.py
+python scripts/export_features.py
 ```
 
-На macOS XGBoost требует OpenMP. Если `libomp` отсутствует, скрипт использует
-OpenMP из установленного wheel scikit-learn, без изменения системных библиотек:
-
-```bash
-sh scripts/run_local.sh --config config.json
-```
-
-Для Linux достаточно `python main.py`. В Docker среда уже подготовлена.
-Первый запуск генерирует около 0,9 ГБ сырого слоя и выполняет все этапы.
-Рекомендуется минимум 4 ГБ свободной RAM и 3 ГБ диска, для Docker — дополнительно место под образ.
-Java нужна только дополнительному Spark-этапу.
-
-## Запуск и артефакты
-
-```bash
-python main.py --config config.json
-python main.py --config config.json --no-cache
-```
-
-`--no-cache` повторно рассчитывает текущую версию, сохраняя предыдущий успешный
-результат до завершения. Пути считаются относительно расположения config.json.
-Параметры генератора, окон, временных срезов, качества, моделей, Random Search,
-стоимости ошибок, путей и логирования собраны в конфиге.
-
-| Путь | Назначение |
-| --- | --- |
-| `data/tdg/raw/` | Неизменённый Bronze: CDR, tickets, telemetry и справочники |
-| `data/tdg/late_delivery/` | Поздние поставки, исключены по умолчанию |
-| `data/tdg/reference/churn_truth.csv` | Только формирование целевой переменной |
-| `artifacts/current.json` | Ссылка на завершённую версию запуска |
-| `artifacts/runs/<id>/silver/` | Очищенные посуточные Snappy Parquet |
-| `artifacts/runs/<id>/gold/` | Train, validation, test и test predictions |
-| `artifacts/runs/<id>/quarantine/` | Повреждённые строки с номером и причиной |
-| `artifacts/runs/<id>/models/` | Pipeline, модели сравнения, imputer, baseline scaler, признаки, метрики, порог |
-| `artifacts/runs/<id>/reports/` | Паспорт, DQ, split audit, моделирование, ошибки, интерпретация |
-| `artifacts/runs/<id>/figures/` | EDA, важность, ROC/PR, confusion matrix и цена ошибок |
-| `artifacts/runs/<id>/checksums.json` | SHA-256 всех файлов завершённого запуска |
-| `logs/pipeline.log` | Этапы, ошибки, cache hit, время выполнения |
-| `deliverables/` | Компактные копии отчётов, моделей и проверок для сдачи |
-| `presentation.pptx`, `presentation.pdf` | Пять слайдов, PowerPoint редактируемый |
-| `architecture.md`, `architecture.png` | Архитектурная схема |
-| `refactoring_report.md` | Обоснование рефакторинга и обнаруженные сложности |
-
-Идемпотентность: ключ запуска зависит от конфигурации, фактического MANIFEST,
-кода и версий библиотек. На входе проверяются байты всех исходных файлов.
-Готовый кэш переиспользуется только при совпадении всех контрольных сумм.
-Незавершённый каталог не становится текущим; параллельная запись блокируется.
-`logs/` — журнал событий, в нём новые записи при каждом запуске ожидаемы.
-
-## Docker
-
-```bash
-docker build -t bda-churn:local .
-mkdir -p data artifacts/docker logs/docker
-docker run --rm \
-  --mount "type=bind,source=$PWD/data,target=/app/data" \
-  --mount "type=bind,source=$PWD/artifacts/docker,target=/app/artifacts" \
-  --mount "type=bind,source=$PWD/logs/docker,target=/app/logs" \
-  bda-churn:local
-```
-
-Если `data/tdg` отсутствует, генерация выполняется внутри контейнера.
-Если данные уже готовы, mount источника можно сделать `readonly`.
-Повтор той же команды проверяет cache hit. Результаты контейнера хранятся отдельно
-от локальных; Python и платформа могут отличаться, поэтому ID запусков различаются.
-Фактическая проверка Docker документируется в `deliverables/validation.json`.
-
-## Spark
-
-Отдельный исполняемый этап демонстрирует перенос подготовки в Spark:
-чтение всего Silver, агрегаты по абоненту, RDD/DataFrame, cache, lineage,
-broadcast малого справочника, AQE и проверка эквивалентности salting.
-Результаты — `deliverables/spark/`, включая реальные планы и время.
-Модель основного локального конвейера обучается scikit-learn/XGBoost на Gold.
-
-```bash
-docker build -f Dockerfile.spark -t bda-churn-spark:local .
-RUN_PATH=$(python -c 'import json; print("artifacts/"+json.load(open("artifacts/current.json"))["path"])')
-docker run --rm --mount "type=bind,source=$PWD,target=/work" \
-  bda-churn-spark:local --run "/work/$RUN_PATH" \
-  --data /work/data/tdg --out /work/deliverables/spark
-```
-
-Без Docker: JDK 17/21, `pip install -r requirements-spark.txt`, затем
-`python scripts/spark_analysis.py --run "$RUN_PATH" --data data/tdg --out deliverables/spark`.
-Скорость на 1 ТБ и SLA 5 минут на 10 млн абонентов требуют отдельных кластерных замеров.
-
-## Проверки и inference
-
-```bash
-python -m unittest discover -s tests -v
-python scripts/verify_project.py
-python scripts/predict.py --run "$RUN_PATH" \
-  --input "$RUN_PATH/gold/test.parquet" --output artifacts/predictions.parquet
-python scripts/build_presentation.py
-```
-
-На macOS эти команды запускаются с OpenMP-путём, если libomp не установлен:
+На macOS при отсутствии `libomp` используйте `sh scripts/run_local.sh --config config.json`.
+Этот скрипт выбирает OpenMP из установленного scikit-learn. Для проверок или inference
+в том же терминале можно задать:
 
 ```bash
 export DYLD_LIBRARY_PATH="$(.venv/bin/python -c 'import sklearn; from pathlib import Path; print(Path(sklearn.__file__).parent / ".dylibs")')"
 ```
 
-Inference не требует меток: достаточно `subscriber_key` и колонок `models/features.json`.
-Полный преобразователь загружается из `model.joblib`, отдельно применять scaler не нужно.
-Jupyter: выберите ядро установленного окружения и выполните `Churn_Project.ipynb` целиком.
+`config.json` задаёт генератор, окна, временные срезы, модели, поиск параметров,
+стоимость ошибок и пути. Пути считаются относительно конфига.
+`--no-cache` принудительно пересчитывает запуск, сохраняя предыдущий успешный
+результат до завершения. Локальный запуск без Compose не требует PostgreSQL.
+
+## Версионирование данных: DVC
+
+DVC и `dvc-gdrive` включены в `requirements-dev.txt`; `dvc init` уже выполнен.
+Git хранит [data/features.parquet.dvc](data/features.parquet.dvc), сам Parquet —
+в DVC. Snapshot содержит `train`, `validation`, `test`, метки, идентификатор,
+дату среза и 24 разрешённых признака; экспериментальный признак утечки исключён.
+
+**Текущий remote — локальный `.dvc-storage/`.** Проверены `dvc push` и восстановление
+через `dvc pull`. Этот каталог не попадает в Git. Google Drive пока не подключён:
+владелец не предоставил папку и авторизацию. После клонирования локальный remote
+другой машины недоступен: сначала воспроизведите snapshot из TDG командами выше
+или подключите заполненную папку Google Drive.
+
+```bash
+# После локального обучения:
+python scripts/export_features.py
+# После Compose вместо этого: python scripts/export_features.py --artifacts artifacts/compose
+
+dvc add data/features.parquet
+dvc push
+git add data/features.parquet.dvc
+git commit -m "Update feature snapshot"
+```
+
+Для Google Drive создайте папку, скопируйте её ссылку и выполните:
+
+```bash
+python scripts/configure_dvc_gdrive.py 'https://drive.google.com/drive/folders/YOUR_FOLDER_ID'
+dvc push                         # авторизация Google при первом обращении
+git add .dvc/config
+git commit -m "Configure Google Drive DVC remote"
+git push
+```
+
+Можно передать `--service-account /absolute/path/to/key.json`, предварительно
+предоставив этому аккаунту доступ к папке. Путь к ключу хранится только
+в игнорируемом `.dvc/config.local`. Детали авторизации:
+[официальная инструкция DVC](https://dvc.org/doc/user-guide/data-management/remote-storage/google-drive).
+После подключения и загрузки snapshot другой участник выполняет `dvc pull`.
+
+## Результаты
+
+Рабочая модель выбирается **по validation ROC-AUC**. Порог минимизирует
+`FP + 15 × FN` на validation; цены ошибок условные. Затем используется
+отложенный временной test. Срезы: 29.09, 29.10 и 28.11.2025; горизонты меток
+по 30 дней не пересекаются.
+
+| Модель | Validation ROC-AUC | Test ROC-AUC |
+| --- | ---: | ---: |
+| Logistic Regression | 0,818 | 0,863 |
+| Random Forest | 0,819 | 0,852 |
+| **XGBoost** | **0,828** | **0,867** |
+
+Для XGBoost: AP **0,423**, recall **0,659**, precision **0,196**.
+Полные значения: [metrics.json](deliverables/models/metrics.json).
+Сохранённый `model.joblib` содержит весь Pipeline с импутацией и преобразованиями.
+BI показывает результаты выбранной версии из БД, включая отличия платформы.
+
+## Артефакты и структура
+
+| Путь | Содержимое |
+| --- | --- |
+| `main.py`, `churn_project/` | Конвейер, признаки, модели, отчёты, экспорт в БД |
+| `tdg_generator/` | Исходный учебный генератор данных |
+| `config.json` | Параметры воспроизводимого полного запуска |
+| `data/features.parquet.dvc`, `.dvc/` | Версия набора признаков и настройки DVC |
+| `Dockerfile`, `Dockerfile.bi`, `docker-compose.yml`, `bi/` | Контейнеры и BI |
+| `.github/workflows/ci.yml`, `tests/` | CI и тесты |
+| `deliverables/models/` | Финальный Pipeline, список признаков, порог, метрики |
+| `deliverables/reports/`, `deliverables/figures/` | Анализ качества данных, модели, ошибок и графики |
+| `deliverables/run.json`, `deliverables/validation.json` | Происхождение результатов и протокол проверок |
+| `deliverables/spark/` | Планы, замеры и отчёт дополнительного Spark-этапа |
+| `scripts/`, `docs/` | Запуск, inference, экспорт, генерация слайдов и пояснения |
+
+Создаваемые при запуске файлы в Git не хранятся:
+`data/tdg`, `data/features.parquet`, `.dvc/cache`, `.dvc-storage`, `logs`, `artifacts`.
+В `artifacts/runs/<id>` (или `artifacts/compose/runs/<id>`) находятся Silver,
+Gold, карантин, все обученные модели, отчёты и `checksums.json`.
+Старые логи, копии моделей сравнения, PNG-превью слайдов, промежуточные Spark Parquet
+и архив сборки удалены из финальной версии репозитория.
+
+## Проверки и GitHub Actions
+
+На каждый `push` и `pull_request` [CI](.github/workflows/ci.yml) запускает `pytest`
+с отдельной PostgreSQL, проверяет Compose и DVC-метаданные, собирает образы
+pipeline и BI и проверяет импорты в контейнере. Секреты Google Drive для CI не нужны.
+Workflow проверяет сборку; автоматического развёртывания или публикации образов нет.
+
+```bash
+python -m pytest -q
+python scripts/verify_project.py   # после полного локального запуска
+python scripts/build_presentation.py
+```
+
+Для интеграционного теста БД задайте `TEST_DATABASE_URL` — строку подключения
+к тестовой PostgreSQL. Без неё только тест публикации БД пропускается.
+Проверяются границы временных окон, очистка, запрет утечки, стоимость порога,
+состав snapshot, повторная запись в БД и откат при ошибке.
+`verify_project.py` проверяет кэш, хеши, загрузку модели и прогноз без меток.
+
+Ключ кэша учитывает конфиг, MANIFEST источников, код, Python и версии библиотек.
+Публикуется только завершённый каталог; запись блокируется через lock.
+Текущий запуск задаётся `artifacts/current.json`.
+
+## Inference и Spark
+
+```bash
+RUN_PATH=$(python -c 'import json; print("artifacts/" + json.load(open("artifacts/current.json"))["path"])')
+python scripts/predict.py --run "$RUN_PATH" \
+  --input "$RUN_PATH/gold/test.parquet" --output artifacts/predictions.parquet
+```
+
+Входу нужны `subscriber_key` и колонки `models/features.json`; метки не требуются.
+Ноутбук `Churn_Project.ipynb` содержит разбор полного выполненного запуска.
+
+Дополнительный Spark-этап демонстрирует RDD/DataFrame, cache, broadcast, AQE,
+lineage и salting; обучение основной модели выполняется локальным конвейером.
+
+```bash
+docker build -f Dockerfile.spark -t bda-churn-spark:local .
+docker run --rm --mount "type=bind,source=$PWD,target=/work" \
+  bda-churn-spark:local --run "/work/$RUN_PATH" \
+  --data /work/data/tdg --out /work/deliverables/spark
+```
 
 ## Ограничения
 
-Данные полностью синтетические. `retention_contact`, будущий `closed_ts`, `status`
-и дата оттока не используются в признаках. Метка — фактический уход в следующие
-30 суток, не случайная разметка и не отсутствие активности в прошлом.
-Одни абоненты могут присутствовать в разных временных срезах; идентификатор модели не передаётся.
-Цены FP/FN условные, оценки риска не откалиброваны. Эффект удержания надо проверять
-на реальной CRM и в A/B-тесте. Это учебный прототип, промышленная готовность не заявляется.
+Синтетические данные не подтверждают экономический эффект удержания.
+`retention_contact`, `status`, ID и будущие события исключены из признаков;
+`churn_truth` применяется только для разметки. Одни абоненты могут присутствовать
+в разных временных срезах. Риски не калиброваны. Следующие шаги: реальные CRM-метки,
+дополнительные backtests, мониторинг дрейфа, A/B-тест и кластерные замеры Spark.
 
-Проект сохранён в локальном Git-репозитории. Удалённый репозиторий не задан.
+Разбор исходных учебных материалов: [docs/sources_review.md](docs/sources_review.md).
+Описание рефакторинга: [refactoring_report.md](refactoring_report.md).

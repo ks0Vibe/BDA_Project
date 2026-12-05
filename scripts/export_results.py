@@ -10,7 +10,12 @@ def export_results(root=None):
     run = root / 'artifacts' / pointer['path']
     destination = root / 'deliverables'
     destination.mkdir(exist_ok=True)
-    for name in ['models', 'reports', 'figures']:
+    # В сдаче хранится только рабочий Pipeline: остальные модели доступны в runs/.
+    models = destination / 'models'
+    models.mkdir(exist_ok=True)
+    for name in ['model.joblib', 'metrics.json', 'features.json', 'threshold.json']:
+        shutil.copy2(run / 'models' / name, models / name)
+    for name in ['reports', 'figures']:
         shutil.copytree(run / name, destination / name, dirs_exist_ok=True)
     for name in ['run.json', 'config.json']:
         shutil.copy2(run / name, destination / name)

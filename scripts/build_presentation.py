@@ -1,4 +1,4 @@
-"""Пять редактируемых слайдов PPTX + PDF/PNG из тех же элементов и реальных метрик."""
+"""Шесть слайдов PPTX и PDF из сохранённых результатов; исходные данные не нужны."""
 import json
 from pathlib import Path
 
@@ -13,7 +13,7 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
-NAVY, TEAL, GRAY, PALE, WHITE, LIGHT = '10233F', '079D8B', '64748B', 'E8F3F1', 'FFFFFF', 'F5F7FA'
+NAVY, TEAL, GRAY, PALE, WHITE, LIGHT = '251442', '7700FF', '6B6478', 'EDE2FF', 'FFFFFF', 'F7F5FA'
 
 
 class Deck:
@@ -29,9 +29,9 @@ class Deck:
         self.ops = []
         self.pages.append((dark, self.ops))
         number = len(self.pages)
-        self.text(.55, .23, 10, .25, 'BDA  /  АНАЛИТИКА БОЛЬШИХ ДАННЫХ', 10, TEAL, bold=True)
+        self.text(.55, .23, 10, .25, 'РТК ИТ  /  УЧЕБНЫЙ ПРОЕКТ BDA', 10, 'FF6B2B' if dark else TEAL, bold=True)
         self.text(.55, 7.1, 11, .2, 'ПРОГНОЗ ОТТОКА  ·  TDG GENERATOR  ·  СИНТЕТИЧЕСКИЕ ДАННЫЕ', 9, GRAY)
-        self.text(12.05, 7.04, .8, .3, f'{number:02d} / 05', 11, WHITE if dark else NAVY)
+        self.text(12.05, 7.04, .8, .3, f'{number:02d} / 06', 11, WHITE if dark else NAVY)
 
     def rect(self, x, y, w, h, color, radius=False):
         shape = self.current.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE if radius else MSO_SHAPE.RECTANGLE,
@@ -90,174 +90,170 @@ class Deck:
 
 
 def architecture_png():
-    fig, ax = plt.subplots(figsize=(14, 8))
-    ax.set(xlim=(0, 14), ylim=(0, 8))
+    fig, ax = plt.subplots(figsize=(15, 8))
+    ax.set(xlim=(0, 15), ylim=(0, 8))
     ax.axis('off')
-    fig.patch.set_facecolor('#F5F7FA')
-    ax.text(.4, 7.55, 'Архитектура конвейера прогнозирования оттока', fontsize=21, weight='bold', color='#' + NAVY)
-    def box(x, y, w, h, text, color=WHITE):
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle='round,pad=0.07', facecolor='#'+color, edgecolor='#C7D4E1'))
-        ax.text(x+w/2, y+h/2, text, ha='center', va='center', fontsize=10, color='#'+NAVY)
+    fig.patch.set_facecolor('#' + LIGHT)
+    ax.text(.4, 7.5, 'Прогноз оттока: от источников до модели и BI', fontsize=22,
+            weight='bold', color='#' + NAVY)
+
+    def box(x, y, text, pale=False):
+        ax.add_patch(FancyBboxPatch((x, y), 2.45, 1.15, boxstyle='round,pad=0.07',
+                     facecolor='#' + (PALE if pale else WHITE), edgecolor='#BFB1D0'))
+        ax.text(x + 1.225, y + .575, text, ha='center', va='center', fontsize=11, color='#' + NAVY)
+
     def arrow(a, b):
-        ax.annotate('', xy=b, xytext=a, arrowprops={'arrowstyle': '->', 'color': '#079D8B', 'lw': 1.8})
-    box(.4, 5.5, 2.2, 1.1, 'TDG Generator\nCDR / tickets / telemetry')
-    box(3.1, 5.5, 2.2, 1.1, 'Bronze: data/tdg/raw\nCSV / JSONL + MANIFEST')
-    box(5.8, 5.5, 2.3, 1.1, 'load_data\nСхемы / DQ / очистка')
-    box(8.6, 5.5, 2.2, 1.1, 'Silver\nSnappy Parquet / dt')
-    box(11.3, 5.5, 2.2, 1.1, 'Spark-этап\nАгрегаты / планы / AQE')
-    for a,b in [(2.6,3.1),(5.3,5.8),(8.1,8.6),(10.8,11.3)]:
-        arrow((a,6.05),(b,6.05))
-    box(5.8, 3.5, 2.3, 1.1, 'quarantine + reports\nДефекты / полнота')
-    arrow((6.95,5.5),(6.95,4.6))
-    box(8.6, 3.5, 2.2, 1.1, 'build_features\ncutoff + ingest_ts')
-    arrow((9.7,5.5),(9.7,4.6))
-    box(11.3, 3.5, 2.2, 1.1, 'Gold: Parquet\ntrain / val / test')
-    arrow((10.8,4.05),(11.3,4.05))
-    box(.4, 3.5, 2.2, 1.1, 'config.json + main.py\nLock / версии / logging', PALE)
-    box(3.1, 3.5, 2.2, 1.1, 'churn_truth → labels\nУход в следующие 30 д.')
-    arrow((4.2,3.5),(4.2,2.9))
-    ax.plot([4.2, 11.0], [2.9, 2.9], color='#079D8B', linewidth=1.8)
-    ax.plot([11.0, 11.0], [2.9, 3.7], color='#079D8B', linewidth=1.8)
-    arrow((11.0,3.7),(11.3,3.7))
-    box(11.3, 1.4, 2.2, 1.1, 'preprocess / train_model\nLR / RF / XGB + train CV')
-    arrow((12.4,3.5),(12.4,2.5))
-    box(8.6, 1.4, 2.2, 1.1, 'Validation → evaluate\nВыбор → test')
-    arrow((11.3,1.95),(10.8,1.95))
-    box(5.8, 1.4, 2.3, 1.1, 'models / reports / figures\nPipeline / threshold / metrics')
-    arrow((8.6,1.95),(8.1,1.95))
-    box(3.1, 1.4, 2.2, 1.1, 'SHA-256 → публикация\nartifacts/current.json', PALE)
-    arrow((5.8,1.95),(5.3,1.95))
-    box(.4, 1.4, 2.2, 1.1, 'predict.py / ноутбук\nПрезентация / PDF')
-    arrow((3.1,1.95),(2.6,1.95))
-    ax.text(.4, .55, 'Артефакты версии: artifacts/runs/<id>/     •     Журнал: logs/pipeline.log     •     Среда: Docker', fontsize=11, color='#64748B')
+        ax.annotate('', xy=b, xytext=a, arrowprops={'arrowstyle': '->', 'color': '#' + TEAL, 'lw': 2})
+
+    top = [('TDG Generator\nCDR / tickets / telemetry', False),
+           ('Bronze: CSV / JSONL\nMANIFEST + SHA-256', False),
+           ('Очистка → Silver\nParquet / карантин / DQ', False),
+           ('Gold: 24 признака\ntrain / validation / test', False),
+           ('LR / RF / XGBoost\nВыбор на validation', True)]
+    for i, (text, pale) in enumerate(top):
+        x = .4 + i * 2.95
+        box(x, 5.2, text, pale)
+        if i:
+            arrow((x - .5, 5.775), (x, 5.775))
+    bottom = [('Streamlit BI\nМетрики / риски / CSV', True),
+              ('PostgreSQL\nВерсии и прогнозы', False),
+              ('Проверка SHA-256\nАтомарная публикация', False),
+              ('Pipeline model.joblib\nПризнаки / порог / метрики', True),
+              ('Отложенный test\nROC-AUC / AP / ошибки', False)]
+    for i, (text, pale) in enumerate(bottom):
+        x = .4 + i * 2.95
+        box(x, 2.9, text, pale)
+        if i:
+            arrow((x, 3.475), (x - .5, 3.475))
+    arrow((13.425, 5.2), (13.425, 4.05))
+    ax.text(.4, 1.65, 'DVC: data/features.parquet  •  Локальный remote / подключение Google Drive',
+            fontsize=14, color='#' + NAVY)
+    ax.text(.4, 1.03, 'Docker Compose: pipeline + db + bi  •  GitHub Actions: pytest + сборка образов',
+            fontsize=14, color='#' + NAVY)
+    ax.text(.4, .4, 'churn_truth используется только для метки. Spark — отдельный дополнительный этап.',
+            fontsize=11, color='#' + GRAY)
     fig.savefig(ROOT / 'architecture.png', dpi=180, bbox_inches='tight', facecolor=fig.get_facecolor())
     plt.close(fig)
 
 
 def main():
-    from export_results import export_results
-    export_results(ROOT)
     summary = json.loads((ROOT / 'deliverables/models/metrics.json').read_text())
     passport = json.loads((ROOT / 'deliverables/run.json').read_text())['source_passport']
-    validation_path = ROOT / 'deliverables/validation.json'
-    validation = json.loads(validation_path.read_text()) if validation_path.exists() else {}
-    audit = json.loads((ROOT / 'deliverables/reports/split_audit.json').read_text())
     winner = summary['winner']
     met = summary['models'][winner]['test']
     deck = Deck()
+
+    # 1. Титул
     deck.slide(dark=True)
-    deck.rect(.55, .92, .1, 1.55, TEAL)
-    deck.text(.9, .9, 11.8, 1.8, 'Кто уйдёт в следующем месяце?\nПрогноз оттока абонентов', 34, WHITE, True)
-    deck.text(.9, 2.85, 11.5, .8, 'История использования услуг + обращения в поддержку + качество сети', 19, 'C2D3E5')
-    deck.text(.9, 4.1, 3, .95, '30 дней', 48, '37D3BC', True)
-    deck.text(.9, 5.18, 3.1, .6, 'горизонт прогноза', 17, WHITE)
-    deck.text(5.0, 4.1, 3, .95, '50 000', 48, WHITE, True)
-    deck.text(5.0, 5.18, 3.2, .6, 'абонентов в TDG', 17, WHITE)
-    deck.text(9.1, 4.1, 3, .95, '180', 48, WHITE, True)
-    deck.text(9.1, 5.18, 3.2, .6, 'дней наблюдений', 17, WHITE)
-    deck.text(.9, 6.28, 11.6, .45, 'Бизнес-задача: заранее находить клиентов для адресной программы удержания.', 15, 'C2D3E5')
-    deck.note('Цель проекта из вводной презентации BDA — прогноз ухода абонента в следующие 30 дней. '
-              'Использованы синтетические данные локального TDG, оператор условный. Профиль PROJECT '
-              'задаёт 180 суток и 50 тысяч абонентов. XS на 30 суток недостаточен для честной оценки. '
-              'Прогноз помогает составить очередь для диагностики клиентского опыта; экономический эффект не измерялся.')
+    deck.rect(.6, 1.05, .1, 1.65, 'FF6B2B')
+    deck.text(.95, 1.02, 11.6, 1.7, 'Прогноз оттока\nабонентов связи', 40, WHITE, True)
+    deck.text(.95, 3.12, 11.5, .7, 'Big Data Analytics · итоговый проект', 23, 'D8C8EE')
+    for x, value, label in [(1.0, '30 дней', 'горизонт прогноза'),
+                             (5.0, '50 000', 'абонентов TDG'), (9.1, '180', 'дней наблюдений')]:
+        deck.text(x, 4.45, 3.3, .9, value, 40, WHITE, True)
+        deck.text(x, 5.5, 3.3, .5, label, 17, 'D8C8EE')
+    deck.text(.95, 6.35, 11.5, .4, 'ks0Vibe  ·  github.com/ks0Vibe/BDA_Project  ·  2026', 15, 'D8C8EE')
+    deck.note('Учебный проект прогнозирует уход абонента в следующие 30 суток. '
+              'Все данные синтетические и воспроизводятся локальным TDG Generator. '
+              'Автор репозитория: ks0Vibe. Демо доступно через Docker Compose.')
+
+    # 2. Проблема и задача
     deck.slide()
-    deck.text(.55, .85, 12.2, 1.0, 'От сырых данных к признакам риска', 30, NAVY, True)
-    deck.text(.55, 1.65, 12.1, .6, f"{passport['rows']['cdr']/1e6:.2f} млн CDR  /  {passport['rows']['tickets']:,} тикетов  /  {passport['rows']['telemetry']/1e6:.2f} млн telemetry".replace(',', ' '), 19, GRAY)
-    cards = [
-        ('01  TDG', 'CSV / JSONL', 'CDR, tickets,\ntelemetry'),
-        ('02  Очистка', 'Контроль качества', 'Дубли, даты,\nдиапазоны, карантин'),
-        ('03  Silver', 'Snappy Parquet', 'Посуточные\nпартиции'),
-        ('04  Gold', '24 признака', 'Абонент ×\nдата прогноза'),
-        ('05  Модель', 'Оценка риска', 'Pipeline + порог\n+ метрики'),
-    ]
-    for i, (title, subtitle, body) in enumerate(cards):
-        x = .55 + i * 2.55
-        deck.rect(x, 2.65, 2.28, 2.2, WHITE, True)
-        deck.text(x+.16, 2.87, 2.0, .4, title, 18, TEAL, True)
-        deck.text(x+.16, 3.46, 2.0, .45, subtitle, 14, NAVY, True)
-        deck.text(x+.16, 4.05, 2.0, .65, body, 13, GRAY)
-        if i < 4:
-            deck.text(x+2.31, 3.52, .25, .4, '›', 23, TEAL, True)
-    deck.rect(.55, 5.3, 12.2, 1.05, PALE, True)
-    deck.text(.8, 5.52, 11.7, .65, 'Тикеты: частота и рост обращений, quality / billing, канал phone,\nнезакрытые заявки и время решения, известное на дату прогноза.', 17, NAVY)
-    deck.note('Получено фактически 5 800 304 CDR до очистки, число тикетов и telemetry взято из паспорта TDG. '
-              'Все 177 доступных дневных партиций каждого источника прочитаны. Три поздних дня исключены, '
-              'потому что фактическое время их доставки неизвестно. Некорректные строки идут в карантин, '
-              'а отрицательные и невозможные значения — в NaN. Silver хранится в Parquet с микросекундными timestamp. '
-              'Телеметрия предварительно агрегируется по узлам, JOIN не размножает CDR. Тикеты являются важной частью признаков.')
+    deck.text(.55, .9, 12.1, .7, 'Найти риск ухода до потери клиента', 31, NAVY, True)
+    deck.text(.65, 1.95, 5.8, .5, 'Проблема', 22, TEAL, True)
+    deck.text(.65, 2.65, 5.8, 1.6,
+              'Снижение активности и проблемы сети\nвидны в разных источниках.\nПоддержке нужна единая очередь\nклиентов по риску.', 19, NAVY)
+    deck.text(7.0, 1.95, 5.6, .5, 'Задача модели', 22, TEAL, True)
+    deck.text(7.0, 2.65, 5.6, 1.6,
+              'По доступной истории оценить уход\nв следующие 30 суток и выбрать порог\nс учётом цены пропущенного оттока.', 20, NAVY)
+    deck.rect(.55, 4.8, 12.2, 1.3, PALE, True)
+    deck.text(.85, 5.02, 11.6, .8,
+              f"{passport['rows']['cdr']/1e6:.2f} млн CDR · {passport['rows']['tickets']:,} обращений · "
+              f"{passport['rows']['telemetry']/1e6:.2f} млн записей телеметрии\n24 признака: активность, обращения и качество сети.".replace(',', ' '), 19, NAVY)
+    deck.note('Объединяем CDR, обращения в поддержку и телеметрию сети. '
+              'Целевая переменная берётся из фактической синтетической даты ухода. '
+              'Модель ранжирует клиентов; экономический эффект удержания не измерялся.')
+
+    # 3. Архитектура
     deck.slide()
-    deck.text(.55, .85, 12, .9, 'Проверка по времени без утечки будущего', 29, NAVY, True)
-    deck.text(.55, 1.6, 12, .65, 'Цель: уход в [дата прогноза; дата прогноза + 30 дней). Ранее ушедшие исключены.', 16, GRAY)
-    for i, row in enumerate(audit):
-        x = .55 + i * 4.17
-        deck.rect(x, 2.55, 3.85, 2.45, WHITE, True)
-        label = ['ОБУЧЕНИЕ', 'ВАЛИДАЦИЯ', 'ТЕСТ'][i]
-        deck.text(x+.22, 2.78, 3.4, .4, label, 14, TEAL, True)
-        deck.text(x+.22, 3.34, 3.4, .5, row['cutoff'], 25, NAVY, True)
-        deck.text(x+.22, 4.04, 3.4, .7, f"{row['n_rows']:,} абонентов\nОтток: {row['positive_rate']:.2%}".replace(',', ' '), 16, GRAY)
-    deck.text(.75, 5.42, 11.7, .45, 'Модель и порог выбираются на валидации. Test используется после фиксации выбора.', 17, NAVY, True)
-    deck.text(.75, 6.14, 11.7, .45, 'Исключены retention_contact, status, churn_day_index, ID и будущие даты закрытия тикетов.', 15, GRAY)
-    deck.note('Срезы: 29 сентября, 29 октября и 28 ноября 2025 года. Горизонты имеют длину 30 дней '
-              'и не пересекаются. Метки предыдущего этапа известны к следующему. CDR проверяются '
-              'и по времени события, и по ingest_ts. Все признаки известны строго до cutoff. '
-              'retention_contact — специально заложенная ловушка; в рабочей модели его нет. '
-              'ID исключён; одни и те же активные клиенты могут встречаться в разных временных срезах. '
-              'Медианы, масштабирование и CV используют только train, порог — validation.')
+    deck.text(.55, .9, 12.1, .7, 'От источников до сохранённой модели и BI', 29, NAVY, True)
+    cards = [('Источники', 'TDG: CDR, tickets,\ntelemetry; CSV / JSONL'),
+             ('Очистка', 'Silver Parquet,\nDQ и карантин'),
+             ('Признаки', 'Gold: train / val / test\nОкна и cutoff'),
+             ('Обучение', 'LR / RF / XGBoost\nМодель и порог на val')]
+    for i, (title, body) in enumerate(cards):
+        x = .55 + i * 3.13
+        deck.rect(x, 2.2, 2.83, 1.65, WHITE, True)
+        deck.text(x+.17, 2.4, 2.5, .4, title, 20, TEAL, True)
+        deck.text(x+.17, 3.05, 2.5, .65, body, 15, NAVY)
+        if i < 3:
+            deck.text(x+2.85, 2.8, .25, .4, '›', 23, TEAL, True)
+    deck.rect(.55, 4.35, 12.2, 1.2, PALE, True)
+    deck.text(.8, 4.6, 11.7, .8, 'Test → model.joblib + метрики → SHA-256 → публикация\nПрогнозы → PostgreSQL → Streamlit BI: метрики, очередь риска, выгрузка CSV', 19, NAVY)
+    deck.text(.75, 6.0, 11.8, .65, 'DVC: snapshot признаков · Docker Compose: 3 сервиса · GitHub Actions: pytest и образы', 16, GRAY)
+    deck.note('Сырой слой проверяется по MANIFEST, очистка выполняется по дневным партициям. '
+              'Признаки доступны строго до cutoff. Метки формируются отдельно из churn_truth. '
+              'Pipeline хранит все преобразования; отдельный scaler при прогнозе не нужен. '
+              'Compose публикует прогнозы транзакцией в PostgreSQL, BI читает эту витрину. '
+              'Локальный remote DVC проверен; Google Drive подключается после авторизации владельца.')
+
+    # 4. Демо и результаты
     deck.slide()
-    deck.text(.55, .85, 12.1, .9, f'{winner}: качество на будущем периоде', 29, NAVY, True)
-    deck.text(.55, 1.58, 12, .5, 'Выбор по validation ROC-AUC; метрики ниже — на отложенном test.', 17, GRAY)
-    deck.rect(.55, 2.4, 7.45, 3.2, WHITE, True)
-    deck.text(.8, 2.65, 3.4, .4, 'Модель', 15, GRAY, True)
-    deck.text(4.5, 2.65, 1.7, .4, 'Val AUC', 15, GRAY, True)
-    deck.text(6.1, 2.65, 1.7, .4, 'Test AUC', 15, GRAY, True)
+    deck.text(.55, .9, 12.1, .7, f'{winner}: результаты на будущем периоде', 29, NAVY, True)
+    deck.rect(.55, 2.05, 7.35, 2.95, WHITE, True)
+    deck.text(.8, 2.3, 3.5, .4, 'Модель', 15, GRAY, True)
+    deck.text(4.4, 2.3, 1.5, .4, 'Val AUC', 15, GRAY, True)
+    deck.text(6.0, 2.3, 1.5, .4, 'Test AUC', 15, GRAY, True)
     for i, (name, values) in enumerate(summary['models'].items()):
-        y = 3.36 + i * .67
-        deck.text(.8, y, 3.5, .5, name, 18, NAVY, name == winner)
-        deck.text(4.5, y, 1.5, .5, f"{values['validation']['roc_auc']:.3f}", 20, NAVY)
-        deck.text(6.1, y, 1.5, .5, f"{values['test']['roc_auc']:.3f}", 20, TEAL, True)
+        y = 3.0 + i * .63
+        deck.text(.8, y, 3.5, .45, name, 18, NAVY, name == winner)
+        deck.text(4.4, y, 1.5, .45, f"{values['validation']['roc_auc']:.3f}", 20, NAVY)
+        deck.text(6.0, y, 1.5, .45, f"{values['test']['roc_auc']:.3f}", 20, TEAL, True)
     for i, (label, value) in enumerate([('ROC-AUC', met['roc_auc']), ('AP', met['average_precision']),
                                        ('Recall', met['recall']), ('Precision', met['precision'])]):
-        x, y = 8.35 + (i % 2) * 2.25, 2.4 + (i // 2) * 1.65
-        deck.rect(x, y, 2.1, 1.5, PALE, True)
-        deck.text(x+.18, y+.13, 1.75, .65, f'{value:.3f}', 31, TEAL, True)
-        deck.text(x+.18, y+.98, 1.75, .4, label, 15, NAVY)
-    ab = summary['ablation']
-    deck.text(.75, 5.98, 11.8, .75,
-              f"Baseline LR: CDR-only {ab['cdr_only_test_auc']:.3f} → с tickets + telemetry {ab['cdr_tickets_telemetry_test_auc']:.3f} AUC.\nДоля оттока test {audit[-1]['positive_rate']:.2%}; порог {met['threshold']:.3f} выбран по цене ошибок на validation.",
-              16, NAVY)
-    deck.note(f"Выбран {winner}. Test ROC-AUC {met['roc_auc']:.4f}, AP {met['average_precision']:.4f}, "
-              f"F1 {met['f1']:.4f}, recall {met['recall']:.4f}, precision {met['precision']:.4f}. "
-              'Дисбаланс около 2,6%, поэтому AP и precision/recall важны дополнительно к AUC. '
-              'Порог минимизирует FP+15×FN на validation, цены условные. XGBoost настроен Random Search '
-              'из шести конфигураций и трёх train-only CV-fold. Абляция LR показывает вклад всего '
-              'добавленного блока tickets+telemetry; это не отдельная причинная оценка вклада тикетов. '
-              'Риск — выход модели без дополнительной калибровки вероятностей.')
+        x, y = 8.25 + (i % 2) * 2.3, 2.05 + (i // 2) * 1.55
+        deck.rect(x, y, 2.15, 1.4, PALE, True)
+        deck.text(x+.17, y+.1, 1.8, .65, f'{value:.3f}', 30, TEAL, True)
+        deck.text(x+.17, y+.92, 1.8, .35, label, 15, NAVY)
+    deck.text(.75, 5.45, 11.8, .55, 'Демо: docker compose up --build → http://localhost:8501', 21, NAVY, True)
+    deck.text(.75, 6.17, 11.8, .45, 'В BI: метрики → распределение риска → клиенты → CSV. Порог выбран на validation.', 16, GRAY)
+    deck.note(f"Выбран {winner} по validation ROC-AUC. На test: AUC {met['roc_auc']:.4f}, "
+              f"AP {met['average_precision']:.4f}, recall {met['recall']:.4f}, precision {met['precision']:.4f}. "
+              'Показываем localhost:8501 после завершения pipeline: версию, графики и выгрузку. '
+              'Около 2,6% абонентов в test ушли; поэтому дополнительно к AUC нужны AP и precision/recall. '
+              'Порог минимизирует FP + 15 × FN на validation, цены условные.')
+
+    # 5. Надёжность
     deck.slide()
-    deck.text(.55, .85, 12, .9, 'Воспроизводимый проект, готовый к защите', 29, NAVY, True)
-    deck.rect(.55, 2.1, 6.05, 3.55, WHITE, True)
-    deck.text(.82, 2.37, 5.5, .5, 'Что передаётся', 21, NAVY, True)
-    deck.text(.82, 3.14, 5.5, 2.1,
-              'Код + config.json + выполненный IPYNB\nМодель, признаки, порог и метрики\nREADME, архитектура и отчёт рефакторинга\nГрафики, анализ ошибок и пять клиентов\nDockerfile и протоколы проверок', 17, GRAY)
-    deck.rect(6.88, 2.1, 5.87, 3.55, PALE, True)
-    deck.text(7.14, 2.37, 5.3, .5, 'Что проверено', 21, NAVY, True)
-    spark_ok = validation.get('spark', {}).get('checks_passed', False)
-    docker_ok = validation.get('docker', {}).get('full_pipeline_success', False)
-    checks = ['Тесты временных границ и очистки', 'Повторный запуск: SHA-256 без изменений',
-              'Сохранённая модель повторяет прогноз',
-              'Docker: полный конвейер ' + ('пройден' if docker_ok else 'не проверен'),
-              'Spark: RDD / broadcast / salting ' + ('пройдены' if spark_ok else 'не проверены')]
-    deck.text(7.14, 3.14, 5.3, 2.1, '\n'.join(checks), 17, NAVY)
-    deck.text(.75, 6.03, 11.9, .8, 'Следующий шаг: реальные CRM-метки, калибровка, мониторинг и A/B-тест удержания.\nСинтетические данные не подтверждают промышленный SLA или экономический эффект.', 16, GRAY)
-    deck.note('Проект разделён на load_data, preprocess, train_model, evaluate и вспомогательные модули. '
-              'Параметры вынесены в JSON. Кэш проверяется по контрольным суммам, результаты публикуются '
-              'после завершения из staging, предыдущая успешная версия сохраняется. Docker действительно '
-              'выполняет полный конвейер, повтор использует кэш. Spark выполняет агрегации CDR/tickets '
-              'и проверки salting, сохраняет планы. Готовы README, архитектура, отчёт рефакторинга, '
-              'ноутбук, модели и пять слайдов. До промышленной эксплуатации нужны реальные метки, '
-              'дополнительные backtests, калибровка и A/B-тест; SLA на миллионах абонентов не измерялся.')
+    deck.text(.55, .9, 12.1, .7, 'Надёжность: данные, запуск и доставка', 30, NAVY, True)
+    for x, title, text in [(.55, 'Корректность данных',
+        'Train → validation → test по времени\nretention_contact и ID исключены\nИмпутация и scaler обучаются на train\nПовреждённые строки — в карантин'),
+        (6.85, 'Воспроизводимость и доставка',
+        'SHA-256 входов и артефактов\nStaging, lock и проверяемый кэш\nPostgreSQL: транзакция и повтор записи\nCI на push: pytest и сборка образов')]:
+        deck.rect(x, 2.1, 5.9, 3.6, PALE if x > 1 else WHITE, True)
+        deck.text(x+.25, 2.4, 5.4, .55, title, 21, TEAL, True)
+        deck.text(x+.25, 3.25, 5.4, 2.1, text, 18, NAVY)
+    deck.text(.75, 6.1, 11.7, .6, 'DVC хранит версию data/features.parquet; Git хранит код и указатель на данные.', 17, GRAY)
+    deck.note('Тесты проверяют временные границы, запрет утечки и выбор порога. '
+              'Проверка артефактов распознаёт повреждения. Повторный запуск использует кэш. '
+              'При ошибке загрузки PostgreSQL откатывает транзакцию; повтор не создаёт дубли. '
+              'В CI отдельный PostgreSQL-сервис запускает интеграционные тесты. '
+              'Образы pipeline и BI собираются на каждый push; публикация в registry не настроена.')
+
+    # 6. Улучшения и выводы
+    deck.slide(dark=True)
+    deck.text(.65, 1.0, 12.0, .8, 'Результат и следующие шаги', 34, WHITE, True)
+    deck.text(.85, 2.3, 11.7, 1.15, 'Готов воспроизводимый путь:\nисточники → признаки → модель → прогнозы → BI.', 27, WHITE, True)
+    deck.rect(.85, 4.0, .08, 2.2, 'FF6B2B')
+    deck.text(1.15, 4.05, 11.1, 1.95,
+              '01  Реальные CRM-метки и дополнительные временные backtests\n02  Калибровка риска и мониторинг качества / дрейфа\n03  A/B-тест удержания и проверка экономического эффекта\n04  Google Drive remote и замеры Spark на кластерных объёмах', 21, 'D8C8EE')
+    deck.note('Репозиторий содержит исходники, Compose, CI, DVC snapshot, сохранённый Pipeline, '
+              'отчёты и материалы защиты. На синтетических данных проверен технический конвейер. '
+              'Для практического применения нужны реальные метки, калибровка и A/B-тест. '
+              'Google Drive требует подключения аккаунта владельца. Промышленный SLA не измерялся.')
     deck.render()
     architecture_png()
-    print('Созданы presentation.pptx, presentation.pdf (5 слайдов), architecture.png и заметки к защите')
+    print('Созданы presentation.pptx, presentation.pdf: 6 слайдов; architecture.png; заметки к защите')
 
 
 if __name__ == '__main__':

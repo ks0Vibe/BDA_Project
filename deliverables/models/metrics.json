@@ -22,7 +22,7 @@
         "tn": 41528,
         "tp": 736
       },
-      "train_seconds": 0.15585904099998515,
+      "train_seconds": 0.15235324995592237,
       "validation": {
         "average_precision": 0.2863905619823771,
         "f1": 0.2651710187568959,
@@ -49,7 +49,7 @@
         "tn": 42154,
         "tp": 690
       },
-      "train_seconds": 2.42269829199995,
+      "train_seconds": 2.351781417033635,
       "validation": {
         "average_precision": 0.26211461395279406,
         "f1": 0.2835546475995914,
@@ -57,7 +57,7 @@
         "fp": 2923,
         "precision": 0.1918717168924523,
         "recall": 0.543035993740219,
-        "roc_auc": 0.8186674987357525,
+        "roc_auc": 0.8186675158734418,
         "threshold": 0.495,
         "tn": 42735,
         "tp": 694
@@ -76,7 +76,7 @@
         "tn": 41275,
         "tp": 779
       },
-      "train_seconds": 0.22039158300003692,
+      "train_seconds": 0.18039645801763982,
       "validation": {
         "average_precision": 0.3128434685984025,
         "f1": 0.2617836554764327,
@@ -98,7 +98,7 @@
     "classifier__min_child_weight": 5,
     "classifier__n_estimators": 150
   },
-  "search_seconds": 2.0857007079998766,
+  "search_seconds": 1.6096292498987168,
   "seed": 42,
   "selected_on": "validation",
   "winner": "XGBoost"

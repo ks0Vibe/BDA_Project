@@ -1,0 +1,58 @@
+name: bda-churn
+
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-churn}
+      POSTGRES_USER: ${POSTGRES_USER:-churn}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-churn_local_demo}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  pipeline:
+    build: .
+    image: bda-churn:local
+    command: ["python", "scripts/run_stack.py", "--config", "config.json"]
+    environment: &database
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: ${POSTGRES_DB:-churn}
+      PGUSER: ${POSTGRES_USER:-churn}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-churn_local_demo}
+    volumes:
+      - ./data:/app/data
+      - ./artifacts/compose:/app/artifacts
+      - ./logs/compose:/app/logs
+    depends_on:
+      db:
+        condition: service_healthy
+
+  bi:
+    build:
+      context: .
+      dockerfile: Dockerfile.bi
+    image: bda-churn-bi:local
+    environment: *database
+    ports:
+      - "127.0.0.1:${BI_PORT:-8501}:8501"
+    depends_on:
+      db:
+        condition: service_healthy
+      pipeline:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

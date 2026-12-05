@@ -1,46 +1,62 @@
-# Архитектура конвейера
+# Архитектура прогнозирования оттока
+
+[PNG-версия схемы](architecture.png) · [Запуск проекта](README.md)
 
 ```mermaid
 flowchart TD
-    CFG[config.json: генерация, окна, модели, порог, пути] --> MAIN[main.py: lock и идентификатор версии]
-    TDG[Локальный TDG Generator] --> BRONZE[Bronze: data/tdg/raw CSV и JSONL]
+    CFG[config.json: seed, окна, срезы, модели, пути] --> MAIN[main.py: lock и идентификатор версии]
+    TDG[Локальный TDG Generator] --> RAW[Bronze: CDR, tickets, telemetry CSV / JSONL]
     TDG --> TRUTH[reference/churn_truth.csv]
-    TDG --> LATE[late_delivery: исключён по умолчанию]
-    BRONZE --> HASH[Проверка MANIFEST и SHA-256]
+    RAW --> HASH[MANIFEST и SHA-256 исходных файлов]
     HASH --> MAIN
-    MAIN --> LOAD[load_data: посуточная загрузка и очистка]
-    LOAD --> SILVER[Silver: runs/id/silver/dataset/dt/part.parquet]
-    LOAD --> BAD[runs/id/quarantine: дефектные строки]
-    LOAD --> DQ[runs/id/reports: DQ и полнота]
-    SILVER --> FE[build_features: фильтр по cutoff и ingest_ts]
-    SILVER --> SPARK[Spark: RDD/DataFrame, broadcast, AQE, salting]
-    SPARK --> SA[deliverables/spark: Parquet-агрегаты и планы]
-    TRUTH --> LABEL[Ушедшие до cutoff исключены; метка на 30 суток]
-    LABEL --> GOLD[Gold: train, validation, test Parquet]
-    FE --> GOLD
-    GOLD --> PRE[preprocess: imputer, log1p, scaler только внутри train]
-    PRE --> FIT[train_model: LR, RF, XGB и train-only CV]
-    FIT --> VAL[Validation: выбор модели и бизнес-порога]
-    VAL --> TEST[evaluate: один отложенный временной test]
-    TEST --> MODEL[runs/id/models: Pipeline, features, threshold, metrics]
-    TEST --> REPORT[runs/id/reports и figures]
-    MODEL --> CHECK[Контрольные суммы всех артефактов]
+    MAIN --> CLEAN[Очистка по дневным партициям]
+    CLEAN --> SILVER[Silver: Snappy Parquet]
+    CLEAN --> DQ[Карантин, качество и полнота данных]
+    SILVER --> FE[24 признака до cutoff; фильтр ingest_ts]
+    TRUTH --> LABEL[Метка: уход в следующие 30 суток]
+    FE --> GOLD[Gold: train / validation / test]
+    LABEL --> GOLD
+    GOLD --> TRAIN[LR / RF / XGBoost; преобразования и CV только на train]
+    TRAIN --> VAL[Validation: выбор модели и порога по цене ошибок]
+    VAL --> TEST[Оценка на отложенном временном test]
+    TEST --> MODEL[model.joblib: полный Pipeline, features, threshold, metrics]
+    TEST --> PRED[Gold: test_predictions.parquet]
+    TEST --> REPORT[Отчёты и графики]
+    MODEL --> CHECK[SHA-256 артефактов и публикация из staging]
+    PRED --> CHECK
     REPORT --> CHECK
-    CHECK --> COMMIT[Публикация завершённого каталога и current.json]
-    COMMIT --> INF[predict.py: пакетный прогноз без меток]
-    REPORT --> DECK[presentation.pptx и PDF: 5 слайдов]
-    MAIN --> LOG[logs/pipeline.log]
+    CHECK --> CURRENT[artifacts/current.json]
+    CURRENT --> INF[predict.py: прогноз без меток]
+    CURRENT --> EXPORT[Экспорт snapshot трёх срезов]
+    EXPORT --> FEATURES[data/features.parquet]
+    FEATURES --> DVC[DVC: указатель в Git и данные в remote]
+    DVC --> LOCAL[Локальный remote .dvc-storage: проверен push / pull]
+    DVC -. после настройки владельцем .-> DRIVE[Google Drive remote]
+    CURRENT --> DB[PostgreSQL: pipeline_runs и predictions]
+    DB --> BI[Streamlit BI: метрики, риски, CSV]
+    REPORT --> DEL[deliverables: финальная модель и материалы защиты]
+    DEL --> SLIDES[Презентация: 6 слайдов PPTX / PDF]
+    SILVER --> SPARK[Дополнительный Spark: RDD, broadcast, AQE, salting]
+    SPARK --> PLANS[Планы и отчёт Spark]
+    COMPOSE[Docker Compose] --> MAIN
+    COMPOSE --> DB
+    COMPOSE --> BI
+    GIT[GitHub: push / pull_request] --> CI[Actions: pytest с PostgreSQL и сборка двух образов]
 ```
 
-Raw не модифицируется. Память загрузки ограничена одной суточной партицией.
-Телеметрия агрегируется по node_id перед many-to-one JOIN с CDR.
-Справочник churn_truth доступен только этапу разметки и не входит в FEATURES.
-Идентификатор запуска включает конфиг, входные контрольные суммы, код, Python
-и версии библиотек. Файлы сначала создаются в `artifacts/.staging-*`;
-`current.json` меняется после завершения и проверки контрольных сумм.
-Проверенный кэш не пересчитывается. При сбое предыдущая успешная версия сохраняется.
+`pipeline` ждёт готовности PostgreSQL; `bi` ждёт успешного завершения `pipeline`.
+Публикация прогнозов в БД выполняется транзакцией: повтор одного `run_id` заменяет
+его строки, ошибка сохраняет предыдущие данные. PostgreSQL хранит версии в volume.
 
-Основной воспроизводимый локальный ETL работает на pandas; отдельный Spark-этап
-реально исполняет распределимые агрегаты и сохраняет планы и замеры.
-Docker изолирует среду. Оркестратор — последовательный DAG в main.py;
-Airflow и распределённый production-кластер в проект не входят.
+Raw не изменяется. Телеметрия агрегируется по `node_id` перед many-to-one JOIN,
+чтобы не размножать CDR. `churn_truth` не входит в признаки; идентификатор,
+`retention_contact`, `status` и будущие события не передаются рабочей модели.
+
+Кэш учитывает конфиг, источники, код и версии библиотек. Незавершённый staging
+не становится текущим запуском. SHA-256 проверяется перед экспортом и публикацией.
+DVC snapshot не включает экспериментальный признак утечки. Локальный remote
+доступен только на текущей машине; Google Drive требует реальной папки и авторизации.
+
+Основной ETL работает на pandas. Spark исполняется отдельной командой; замеры
+на локальной машине не подтверждают кластерный SLA. CI проверяет тесты и сборку,
+автоматического развёртывания нет.
